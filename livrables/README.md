@@ -29,4 +29,4 @@ Pour les besoins de la simulation, les durées longues sont réduites par un par
 | 2. Compteur 0 à 9 | aucun | 20 ns par pas | identique (pas de réduction) |
 | 3. Compteur 0 à 9 à 1 s | `max` : temps de comptage | 50 000 000 cycles = 1 s | 5 cycles = 100 ns |
 | 4. MAE `ex_mae` | aucun | transitions sur les fronts de 20 ns | identique (pas de réduction) |
-| 5. Anti-rebond | `duree` : temps d'appui minimum | 1 000 000 cycles = 20 ms | 5 cycles = 100 ns (appui valide en simulation) |
+| 5. Anti-rebond | `duree` : temps d'appui minimum | 1 000 000 cycles = 20 ms | 5 cycles = 100 ns (appui valide en simulation) ; un second testbench utilise les 20 ms réels |

@@ -8,6 +8,7 @@
 |---|---|
 | [`src/compteur_antirebond.vhd`](src/compteur_antirebond.vhd) | Synchronisation du bouton, MAE, timer 20 ms et compteur 4 bits (entité `compteur_antirebond`) |
 | [`tb/TB_compteur_antirebond.vhd`](tb/TB_compteur_antirebond.vhd) | Testbench ModelSim (style `TB_TimerLed`, timer réduit à 5 cycles, validation visuelle) |
+| [`tb/TB_compteur_antirebond_reel.vhd`](tb/TB_compteur_antirebond_reel.vhd) | Testbench ModelSim en **temps réel** (timer de 20 ms) : appui court, appui long, reset |
 | [`schemas/mae_antirebond.png`](schemas/mae_antirebond.png) | Diagramme de la machine à états (aussi en `.svg`) |
 | `captures/` | Chronogrammes ModelSim et test sur carte *(à ajouter)* |
 
@@ -107,8 +108,9 @@ Compteur 4 bits (0 à 15, puis retour à 0), incrémenté uniquement quand `go_c
 | Paramètre | Valeur réelle (carte) | Durée réelle | Valeur en simulation | Durée simulée |
 |---|---|---|---|---|
 | `duree` (temps d'appui minimum) | 1 000 000 cycles | 20 ms | **5 cycles** | **100 ns** |
+| `duree` dans `TB_compteur_antirebond_reel` | 1 000 000 cycles | 20 ms | 1 000 000 cycles (pas de réduction) | **20 ms** |
 
-En simulation, un appui est donc **valide s'il dure au moins 100 ns environ** (au lieu de 20 ms), et les « rebonds » du testbench sont des impulsions de 20 à 60 ns (au lieu de quelques millisecondes ou microsecondes en réalité). L'horloge reste à 20 ns (50 MHz), comme sur la carte. Simuler les durées réelles imposerait des millions de cycles d'horloge : la simulation serait très longue et le chronogramme illisible, car on ne distinguerait plus les fronts d'horloge. Comme la durée est un paramètre générique, le testbench lui donne une petite valeur avec `GENERIC MAP`. Le code synthétisé pour la carte, lui, garde la valeur par défaut, et le comportement reste identique : seule l'échelle de temps change.
+En simulation, un appui est donc **valide s'il dure au moins 100 ns environ** (au lieu de 20 ms), et les « rebonds » du testbench sont des impulsions de 20 à 60 ns (au lieu de quelques millisecondes ou microsecondes en réalité). L'horloge reste à 20 ns (50 MHz), comme sur la carte. Simuler les durées réelles imposerait des millions de cycles d'horloge : la simulation serait très longue et le chronogramme illisible, car on ne distinguerait plus les fronts d'horloge. C'est pourquoi le testbench principal réduit `duree` ; le testbench en temps réel (voir plus bas) montre en complément que le même code fonctionne avec les 20 ms réels. Comme la durée est un paramètre générique, le testbench lui donne une petite valeur avec `GENERIC MAP`. Le code synthétisé pour la carte, lui, garde la valeur par défaut, et le comportement reste identique : seule l'échelle de temps change.
 
 
 Le testbench suit la structure du `TB_TimerLed` : `COMPONENT` instancié (`i1`) avec **`GENERIC MAP (duree => 5)`**, `clk_process`, `rst_process` et `go_process`. Avec `duree = 5`, un appui doit durer environ **100 ns** pour être compté (au lieu de 20 ms). Comme sur la carte, `go` est **actif à '0'**.
@@ -155,6 +157,36 @@ run 2500 ns
 ```
 
 Dans ModelSim, mettre `dout` en affichage décimal (clic droit > *Radix* > *Unsigned*).
+
+### Testbench en temps réel (20 ms)
+
+Un second testbench, `TB_compteur_antirebond_reel`, vérifie le fonctionnement avec la **durée réelle** de l'anti-rebond : il n'y a pas de `GENERIC MAP`, donc `duree` garde sa valeur par défaut (1 000 000 cycles = **20 ms**). Il ne teste que trois cas.
+
+| Instant | Stimulus | Réaction | `dout` |
+|---|---|---|---|
+| 0 → 40 ns | `rst = '0'` | tout à 0 | 0 |
+| 1 ms → 11 ms | **appui court** de 10 ms (< 20 ms) | `appui = 1` à 1 ms + 30 ns, `etat` = 2 ; au relâchement (11 ms + 30 ns), retour en etat1 ; `fin_tempo` ne monte jamais | **0** |
+| 15 ms → 45 ms | **appui long** de 30 ms (> 20 ms) | `appui = 1` à 15 ms + 30 ns, `etat` = 2 à 15 ms + 50 ns ; 20 ms plus tard, `fin_tempo = 1` à 35 000 030 ns ; `go_compte = 1` de 35 000 050 à 35 000 070 ns ; `etat` = 4 jusqu'au relâchement | **1** à 35 000 070 ns (≈ 35 ms) |
+| 50 ms → 51 ms | `rst = '0'` | reset asynchrone | **0** à 50 ms |
+
+Le comptage arrive donc **20 ms après le début de l'appui** (plus 70 ns de synchronisation et de passage par les états), ce qui correspond exactement au cahier des charges. L'appui de 10 ms, lui, est rejeté.
+
+Vérifié avec GHDL sur 55 ms : les instants ci-dessus sont ceux obtenus en simulation.
+
+```tcl
+vlib work
+vcom -93 compteur_antirebond.vhd TB_compteur_antirebond_reel.vhd
+vsim work.TB_compteur_antirebond_reel
+add wave sim:/tb_compteur_antirebond_reel/*
+add wave sim:/tb_compteur_antirebond_reel/i1/etat
+add wave sim:/tb_compteur_antirebond_reel/i1/fin_tempo
+add wave sim:/tb_compteur_antirebond_reel/i1/go_compte
+add wave -radix unsigned sim:/tb_compteur_antirebond_reel/i1/cpt_tempo
+run 55 ms
+wave zoom full
+```
+
+Cette simulation couvre 2,75 millions de cycles d'horloge : elle prend quelques secondes à quelques dizaines de secondes dans ModelSim. Sur la vue complète, l'horloge apparaît comme une bande pleine ; il faut zoomer autour de 35 ms pour voir l'impulsion `go_compte` d'un seul cycle. `cpt_tempo`, affiché en décimal, monte jusqu'à environ 500 000 pendant l'appui court, puis jusqu'à 999 999 pendant l'appui long.
 
 ### Captures
 
