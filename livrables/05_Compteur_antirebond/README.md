@@ -34,12 +34,28 @@ Toute la conception est **synchrone sur l'horloge 50 MHz**, avec un reset asynch
 
 ### Machine à états (3 process, comme à l'exercice 4)
 
-| État | Rôle | Sorties | Transitions |
-|---|---|---|---|
-| `attente` | bouton relâché | `lance_tempo = 0`, `go_compte = 0` | `appui = 1` → `mesure` |
-| `mesure` | appui en cours, le timer mesure sa durée | `lance_tempo = 1` | `appui = 0` → `attente` (appui trop court : rebond ignoré) ; `fin_tempo = 1` → `compte` |
-| `compte` | appui validé | `go_compte = 1` (un seul cycle) | → `relache` (sans condition) |
-| `relache` | on attend que le bouton soit relâché | `lance_tempo = 0`, `go_compte = 0` | `appui = 0` → `attente` |
+```mermaid
+stateDiagram-v2
+    [*] --> E1 : rst = 0
+    E1 : 1 - attente
+    E2 : 2 - mesure (lance_tempo = 1)
+    E3 : 3 - compte (go_compte = 1)
+    E4 : 4 - relache
+    E1 --> E2 : appui = 1
+    E2 --> E1 : appui = 0 (rebond)
+    E2 --> E3 : fin_tempo = 1
+    E3 --> E4 : après 1 cycle
+    E4 --> E1 : appui = 0
+```
+
+| N° | État | Rôle | Sorties | Transitions |
+|---|---|---|---|---|
+| 1 | `attente` | bouton relâché | `lance_tempo = 0`, `go_compte = 0` | `appui = 1` → `mesure` |
+| 2 | `mesure` | appui en cours, le timer mesure sa durée | `lance_tempo = 1` | `appui = 0` → `attente` (appui trop court : rebond ignoré) ; `fin_tempo = 1` → `compte` |
+| 3 | `compte` | appui validé | `go_compte = 1` (un seul cycle) | → `relache` (sans condition) |
+| 4 | `relache` | on attend que le bouton soit relâché | `lance_tempo = 0`, `go_compte = 0` | `appui = 0` → `attente` |
+
+Pour la visualisation, un **signal interne** `etat` (entier de 1 à 4) donne le numéro de l'état présent : `etat <= 1 when ep = attente else 2 when ep = mesure else 3 when ep = compte else 4;`. Il ne sert qu'à lire l'état sur le chronogramme. Ce n'est pas un port, et Quartus le supprime à la synthèse puisqu'il n'est relié à aucune sortie.
 
 - **Anti-rebond** : un appui ne compte que si `appui` reste à 1 pendant toute la durée du timer (20 ms). Le moindre retour à 0 (rebond) ramène en `attente` et remet le timer à 0.
 - **Une incrémentation par appui** : l'état `compte` ne dure qu'un cycle et la machine passe ensuite en `relache`, où elle reste tant que le bouton est maintenu. Il faut relâcher puis réappuyer pour compter à nouveau.
@@ -80,7 +96,15 @@ Le testbench suit la structure du `TB_TimerLed` : `COMPONENT` instancié (`i1`) 
 
 Entre l'appui (300 ns) et l'incrémentation (470 ns), il y a 170 ns : 2 cycles de synchronisation, 1 cycle pour entrer en `mesure`, 5 cycles de timer, puis 1 cycle en `compte`. Sur la carte, ce retard (20 ms + quelques dizaines de ns) est imperceptible.
 
-Le scénario a été vérifié avec GHDL (VHDL-93 et VHDL-2008) sur 2 µs : `dout`, `go_compte` et `fin_tempo` correspondent exactement au tableau.
+Évolution du numéro d'état `etat` :
+
+- rebonds : 2 à 150 ns, 1 à 190 ns, 2 à 210 ns, 1 à 270 ns, 2 à 290 ns, 1 à 310 ns ;
+- appui long : 2 à 350 ns, **3 à 450 ns** (pendant un seul cycle), 4 à 470 ns, 1 à 650 ns ;
+- rebond au relâchement : 2 à 670 ns, 1 à 690 ns (trop court, aucun comptage) ;
+- appui maintenu : 2 à 850 ns, **3 à 950 ns**, puis 4 de 970 à 1450 ns, 1 à 1450 ns ;
+- dernier appui : 2 à 1650 ns, **3 à 1750 ns**, 4 à 1770 ns, 1 à 1850 ns.
+
+Le scénario a été vérifié avec GHDL (VHDL-93 et VHDL-2008) sur 2 µs : `dout`, `go_compte`, `fin_tempo` et `etat` correspondent exactement à ces valeurs.
 
 ### Lancer la simulation
 
@@ -90,7 +114,7 @@ vcom -93 compteur_antirebond.vhd TB_compteur_antirebond.vhd
 vsim work.TB_compteur_antirebond
 add wave sim:/tb_compteur_antirebond/*
 add wave sim:/tb_compteur_antirebond/i1/appui
-add wave sim:/tb_compteur_antirebond/i1/ep
+add wave sim:/tb_compteur_antirebond/i1/etat
 add wave -radix unsigned sim:/tb_compteur_antirebond/i1/cpt_tempo
 add wave sim:/tb_compteur_antirebond/i1/fin_tempo
 add wave sim:/tb_compteur_antirebond/i1/go_compte

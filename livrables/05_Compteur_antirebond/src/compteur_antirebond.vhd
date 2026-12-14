@@ -28,6 +28,7 @@ architecture arch_compteur_antirebond of compteur_antirebond is
 	-- etats de la machine
 	type state is (attente, mesure, compte, relache);
 	signal ep, es : state;                          -- etat present, etat suivant
+	signal etat   : integer range 1 to 4;           -- numero de l'etat (visualisation)
 
 	-- synchronisation du bouton
 	signal go_s1, go_s2 : std_logic;                -- 2 bascules de synchronisation
@@ -64,6 +65,13 @@ begin
 	------------------------------------------------------------------
 	-- Machine a etats : 3 process (evolution, sequentiel, sorties)
 	------------------------------------------------------------------
+	-- numero de l'etat present, pour la visualisation dans ModelSim
+	-- (1 = attente, 2 = mesure, 3 = compte, 4 = relache)
+	etat <= 1 when ep = attente else
+	        2 when ep = mesure  else
+	        3 when ep = compte  else
+	        4;
+
 	-- process evolution
 	evolution : process (ep, appui, fin_tempo)
 	begin
