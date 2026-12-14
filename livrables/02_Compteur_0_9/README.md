@@ -1,0 +1,109 @@
+# Exercice 2 : compteur de 0 à 9 et test sur carte
+
+> Énoncé : « Modifier le programme pour que le comptage soit de 0 à 9 et le simuler, si simulation OK test expérimental sur la carte DE0 Nano. Remarque ? (Clk_50Mhz est la fréquence du Quartz présent sur la carte) »
+>
+> La carte utilisée est la **DE10-Nano** (Cyclone V 5CSEBA6U23I7).
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| [`src/compteur_0_9.vhd`](src/compteur_0_9.vhd) | Compteur synchrone 0 à 9 (entité `compteur_0_9`) |
+| [`tb/TB_compteur_0_9.vhd`](tb/TB_compteur_0_9.vhd) | Testbench ModelSim auto-vérifiant |
+| `captures/` | Chronogrammes ModelSim et photo de la carte *(à ajouter)* |
+
+## Modification par rapport à l'exercice 1
+
+Seule la condition de rebouclage change : `if cpt = 15` devient **`if cpt = 9`**. Le compteur reste sur 4 bits, car il en faut 4 pour coder 9 (`1001`). Les valeurs 10 à 15 ne sont plus jamais atteintes.
+
+Un cycle complet dure maintenant 10 × 20 ns = 200 ns à 50 MHz.
+
+## Simulation (ModelSim)
+
+### Scénario du testbench (`T_CLK = 20 ns`, fronts montants à 10, 30, 50… ns)
+
+| Instant | Action | Valeur attendue de `q` |
+|---|---|---|
+| 0 → 45 ns | `rst = '0'` | 0 |
+| 50 ns | 1er front après le reset | 1 |
+| 210 ns | | 9 |
+| 230 ns | passage de 9 à 0 | 0 |
+| 410 → 430 ns | deuxième passage de 9 à 0 | 9 puis 0 |
+| 490 ns | | 3 |
+| 505 ns | `rst = '0'` en cours de comptage | 0 immédiatement (reset asynchrone) |
+| 565 ns | vérification `q = "0000"` par `assert`, puis `rst = '1'` | 0 |
+| 570 ns | reprise du comptage | 1 |
+| 730 → 750 ns | passage de 9 à 0 | 9 puis 0 |
+| 930 → 950 ns | passage de 9 à 0 | 9 puis 0 |
+| 990 ns | arrêt de l'horloge, message « Fin de simulation » | 2 |
+
+Le process `verif` compare `q` à un modèle de référence à chaque front, et vérifie que `q` ne dépasse jamais 9. Une simulation correcte n'affiche que « Fin de simulation ».
+
+Le testbench a été vérifié avec GHDL (VHDL-93 et VHDL-2008) : aucune erreur. En modifiant volontairement le compteur pour qu'il reboucle à 10, le testbench signale bien l'erreur à 231 ns (`q = 10`).
+
+### Lancer la simulation
+
+```tcl
+vlib work
+vcom -93 compteur_0_9.vhd TB_compteur_0_9.vhd
+vsim work.TB_compteur_0_9
+add wave -radix unsigned sim:/tb_compteur_0_9/*
+run 1 us
+```
+
+### Captures
+
+*(à compléter)*
+
+### Analyse
+
+*(à compléter avec les mesures relevées sur les captures)*
+
+## Test sur la carte DE10-Nano
+
+### Affectation des broches
+
+| Signal | Broche FPGA | Élément de la carte | Standard d'E/S |
+|---|---|---|---|
+| `clk` | PIN_V11 | FPGA_CLK1_50 (50 MHz) | 3.3-V LVTTL |
+| `rst` | PIN_AH17 | KEY0 (actif bas) | 3.3-V LVTTL |
+| `q[0]` | PIN_W15 | LED0 | 3.3-V LVTTL |
+| `q[1]` | PIN_AA24 | LED1 | 3.3-V LVTTL |
+| `q[2]` | PIN_V16 | LED2 | 3.3-V LVTTL |
+| `q[3]` | PIN_V15 | LED3 | 3.3-V LVTTL |
+
+Équivalent dans le fichier `.qsf` :
+
+```tcl
+set_location_assignment PIN_V11  -to clk
+set_location_assignment PIN_AH17 -to rst
+set_location_assignment PIN_W15  -to q[0]
+set_location_assignment PIN_AA24 -to q[1]
+set_location_assignment PIN_V16  -to q[2]
+set_location_assignment PIN_V15  -to q[3]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to rst
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to q[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to q[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to q[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to q[3]
+```
+
+### Remarque attendue
+
+Le compteur est cadencé directement par le quartz de **50 MHz** : il avance de 1 toutes les **20 ns** et fait un tour complet (0 à 9) en 200 ns, soit **5 millions de tours par seconde**. L'œil ne distingue pas un clignotement au-delà d'environ 25 Hz (persistance rétinienne). On ne voit donc **pas le comptage** : les LEDs LED0 à LED3 paraissent **allumées en permanence**, mais avec une intensité réduite, qui dépend de la fraction du temps où chaque bit vaut 1 (rapport cyclique) :
+
+| Bit | Valeurs de `q` où le bit vaut 1 | Rapport cyclique | Intensité théorique |
+|---|---|---|---|
+| `q[0]` (LED0) | 1, 3, 5, 7, 9 | 5/10 = 50 % | la plus forte |
+| `q[1]` (LED1) | 2, 3, 6, 7 | 4/10 = 40 % | un peu plus faible |
+| `q[2]` (LED2) | 4, 5, 6, 7 | 4/10 = 40 % | un peu plus faible |
+| `q[3]` (LED3) | 8, 9 | 2/10 = 20 % | nettement plus faible |
+
+Le seul effet visible est celui du reset : tant que KEY0 est appuyé, `q = 0000` et les quatre LEDs s'éteignent.
+
+Conclusion : pour observer le comptage, il faut ralentir la cadence avec un **diviseur de fréquence** (comme dans `BE_Start`) qui ne fait avancer le compteur qu'une fois par seconde. C'est l'objet de l'exercice 3.
+
+### Observation sur la carte
+
+*(à compléter : aspect des LEDs, effet de KEY0, éventuellement une photo)*
