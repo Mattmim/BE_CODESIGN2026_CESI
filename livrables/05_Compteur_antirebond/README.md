@@ -10,7 +10,9 @@
 | [`tb/TB_compteur_antirebond.vhd`](tb/TB_compteur_antirebond.vhd) | Testbench ModelSim (style `TB_TimerLed`, timer réduit à 5 cycles, validation visuelle) |
 | [`tb/TB_compteur_antirebond_reel.vhd`](tb/TB_compteur_antirebond_reel.vhd) | Testbench ModelSim en **temps réel** (timer de 20 ms) : appui court, appui long, reset |
 | [`schemas/mae_antirebond.png`](schemas/mae_antirebond.png) | Diagramme de la machine à états (aussi en `.svg`) |
-| `captures/` | Chronogrammes ModelSim et test sur carte *(à ajouter)* |
+| [`captures/sim_reduit_0_1040ns.png`](captures/sim_reduit_0_1040ns.png) | Chronogramme ModelSim (testbench en temps réduit), de 0 à 1040 ns environ |
+| [`captures/sim_reduit_0_1040ns_curseurs.png`](captures/sim_reduit_0_1040ns_curseurs.png) | Même capture, annotée avec les curseurs de validation |
+| `captures/` | Suite du chronogramme (3, 4, 5 et reset), capture en temps réel et test sur carte *(à ajouter)* |
 
 ## Architecture (schéma du sujet)
 
@@ -190,11 +192,36 @@ Cette simulation couvre 2,75 millions de cycles d'horloge : elle prend quelques 
 
 ### Captures
 
-*(à compléter)*
+**Testbench en temps réduit** (`TB_compteur_antirebond`, `duree = 5`), vue de 0 à 1040 ns environ. Signaux : `clk`, `rst`, `appui`, `lance_tempo`, `cpt_tempo`, `fin_tempo`, `go_compte`, `dout`, `go` et `etat` (numéro de l'état).
+
+![Chronogramme en temps réduit](captures/sim_reduit_0_1040ns.png)
+
+Même capture, annotée avec les curseurs de validation :
+
+![Chronogramme annoté avec les curseurs](captures/sim_reduit_0_1040ns_curseurs.png)
 
 ### Analyse
 
-*(à compléter)*
+Curseurs de validation (à placer dans ModelSim avec *Add Cursor*, les écarts entre curseurs s'affichent en bas du chronogramme) :
+
+| Curseur | Instant | Ce qu'on observe | Ce que cela prouve |
+|---|---|---|---|
+| R1 | 190 ns | `appui` passe à 1 (2e rebond), `etat` passe à 2 au front suivant | la MAE démarre la mesure dès qu'un appui est vu |
+| R2 | 250 ns | `appui` retombe après **60 ns** ; `etat` revient à 1, `cpt_tempo` revient à 0 | **rebond ignoré** : 60 ns < 100 ns, `fin_tempo` ne monte pas et `dout` reste à 0 |
+| A | 330 ns | `appui` passe à 1 et reste à 1 (appui long) | début d'un appui valide |
+| B | 430 ns | `cpt_tempo` = 4, **`fin_tempo` = 1** (A → B = 100 ns = 5 cycles) | la durée minimale d'appui est atteinte |
+| C | 450 ns | `etat` = 3, **`go_compte` = 1** | l'appui est validé |
+| D | 470 ns | `go_compte` = 0, **`dout` = 1**, `etat` = 4 | `go_compte` ne dure qu'**un cycle** (C → D = 20 ns) et le compteur fait **+1** |
+| E | 830 ns | `appui` passe à 1 pour l'appui maintenu (600 ns) | début de l'appui maintenu |
+| F | 970 ns | **`dout` = 2**, puis `etat` reste à 4 et `dout` reste à 2 | **une seule incrémentation** malgré l'appui prolongé |
+
+Autres points visibles :
+
+- au relâchement de l'appui long (600 ns), le petit rebond de 620 à 640 ns fait passer `etat` à 2 pendant 20 ns (650 → 670 ns), puis il revient à 1 : rien n'est compté ;
+- `lance_tempo` vaut 1 exactement quand `etat` = 2, et `cpt_tempo` ne compte que pendant ce temps ;
+- `appui` est l'inverse de `go`, décalé de 30 ns (2 bascules de synchronisation puis le front suivant).
+
+*(Suite à compléter : appuis 3, 4 et 5 à 1670, 1970 et 2270 ns, et reset à 2400 ns, avec un curseur sur chacun.)*
 
 ## Test sur la carte DE10-Nano
 
