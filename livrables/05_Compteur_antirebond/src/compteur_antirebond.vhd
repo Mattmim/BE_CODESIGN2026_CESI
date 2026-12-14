@@ -26,7 +26,11 @@ end compteur_antirebond;
 architecture arch_compteur_antirebond of compteur_antirebond is
 
 	-- etats de la machine
-	type state is (attente, mesure, compte, relache);
+	--   etat1 = attente : bouton relache, on attend un appui
+	--   etat2 = mesure  : appui en cours, le timer mesure sa duree
+	--   etat3 = compte  : appui valide, impulsion go_compte (1 cycle)
+	--   etat4 = relache : on attend le relachement du bouton
+	type state is (etat1, etat2, etat3, etat4);
 	signal ep, es : state;                          -- etat present, etat suivant
 	signal etat   : integer range 1 to 4;           -- numero de l'etat (visualisation)
 
@@ -66,33 +70,33 @@ begin
 	-- Machine a etats : 3 process (evolution, sequentiel, sorties)
 	------------------------------------------------------------------
 	-- numero de l'etat present, pour la visualisation dans ModelSim
-	-- (1 = attente, 2 = mesure, 3 = compte, 4 = relache)
-	etat <= 1 when ep = attente else
-	        2 when ep = mesure  else
-	        3 when ep = compte  else
+	-- (1 = etat1, 2 = etat2, 3 = etat3, 4 = etat4)
+	etat <= 1 when ep = etat1 else
+	        2 when ep = etat2 else
+	        3 when ep = etat3 else
 	        4;
 
 	-- process evolution
 	evolution : process (ep, appui, fin_tempo)
 	begin
 		case ep is
-			when attente =>                         -- bouton relache, on attend un appui
-				if appui = '1' then	es <= mesure;
-				else				es <= attente;
+			when etat1 =>                           -- attente : on attend un appui
+				if appui = '1' then	es <= etat2;
+				else				es <= etat1;
 				end if;
-			when mesure =>                          -- appui en cours, le timer mesure sa duree
-				if appui = '0' then		es <= attente;   -- appui trop court (rebond) : ignore
-				elsif fin_tempo = '1' then	es <= compte;    -- appui d'au moins 20 ms : valide
-				else					es <= mesure;
+			when etat2 =>                           -- mesure : le timer mesure la duree de l'appui
+				if appui = '0' then		es <= etat1;     -- appui trop court (rebond) : ignore
+				elsif fin_tempo = '1' then	es <= etat3;     -- appui d'au moins 20 ms : valide
+				else					es <= etat2;
 				end if;
-			when compte =>                          -- une seule impulsion go_compte
-				es <= relache;
-			when relache =>                         -- on attend le relachement du bouton
-				if appui = '0' then	es <= attente;
-				else				es <= relache;
+			when etat3 =>                           -- compte : une seule impulsion go_compte
+				es <= etat4;
+			when etat4 =>                           -- relache : on attend le relachement du bouton
+				if appui = '0' then	es <= etat1;
+				else				es <= etat4;
 				end if;
 			when others =>
-				es <= attente;
+				es <= etat1;
 		end case;
 	end process;
 
@@ -100,7 +104,7 @@ begin
 	sequentiel : process (clk, rst)
 	begin
 		if rst = '0' then
-			ep <= attente;                          -- etat initial
+			ep <= etat1;                            -- etat initial (attente)
 		elsif rising_edge(clk) then
 			ep <= es;
 		end if;
@@ -110,10 +114,10 @@ begin
 	sorties : process (ep)
 	begin
 		case ep is
-			when mesure =>
+			when etat2 =>                           -- mesure : timer lance
 				lance_tempo <= '1';
 				go_compte   <= '0';
-			when compte =>
+			when etat3 =>                           -- compte : impulsion d'incrementation
 				lance_tempo <= '0';
 				go_compte   <= '1';
 			when others =>

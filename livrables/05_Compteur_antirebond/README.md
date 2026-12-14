@@ -15,8 +15,8 @@
 ```
               ┌──────────────┐   appui   ┌───────────────────┐ go_compte  ┌──────────────┐
  go (KEY1) ──►│Synchronisation├─────────►│  Machine à états  ├───────────►│ Compteur     ├──► dout (4 bits)
-              │ + inversion   │          │ (attente, mesure, │ 1 cycle    │ 4 bits       │    LED3..LED0
-              └──────────────┘           │  compte, relache) │ (20 ns)    └──────────────┘
+              │ + inversion   │          │ (etat1 à etat4)   │ 1 cycle    │ 4 bits       │    LED3..LED0
+              └──────────────┘           │                   │ (20 ns)    └──────────────┘
                                          └──┬─────────────▲──┘
                                  lance_tempo│             │fin_tempo
                                          ┌──▼─────────────┴──┐
@@ -37,10 +37,10 @@ Toute la conception est **synchrone sur l'horloge 50 MHz**, avec un reset asynch
 ```mermaid
 stateDiagram-v2
     [*] --> E1 : rst = 0
-    E1 : 1 - attente
-    E2 : 2 - mesure (lance_tempo = 1)
-    E3 : 3 - compte (go_compte = 1)
-    E4 : 4 - relache
+    E1 : etat1 - attente
+    E2 : etat2 - mesure (lance_tempo = 1)
+    E3 : etat3 - compte (go_compte = 1)
+    E4 : etat4 - relache
     E1 --> E2 : appui = 1
     E2 --> E1 : appui = 0 (rebond)
     E2 --> E3 : fin_tempo = 1
@@ -48,22 +48,24 @@ stateDiagram-v2
     E4 --> E1 : appui = 0
 ```
 
-| N° | État | Rôle | Sorties | Transitions |
+| N° | État (rôle) | Description | Sorties | Transitions |
 |---|---|---|---|---|
-| 1 | `attente` | bouton relâché | `lance_tempo = 0`, `go_compte = 0` | `appui = 1` → `mesure` |
-| 2 | `mesure` | appui en cours, le timer mesure sa durée | `lance_tempo = 1` | `appui = 0` → `attente` (appui trop court : rebond ignoré) ; `fin_tempo = 1` → `compte` |
-| 3 | `compte` | appui validé | `go_compte = 1` (un seul cycle) | → `relache` (sans condition) |
-| 4 | `relache` | on attend que le bouton soit relâché | `lance_tempo = 0`, `go_compte = 0` | `appui = 0` → `attente` |
+| 1 | `etat1` (attente) | bouton relâché | `lance_tempo = 0`, `go_compte = 0` | `appui = 1` → `etat2` |
+| 2 | `etat2` (mesure) | appui en cours, le timer mesure sa durée | `lance_tempo = 1` | `appui = 0` → `etat1` (appui trop court : rebond ignoré) ; `fin_tempo = 1` → `etat3` |
+| 3 | `etat3` (compte) | appui validé | `go_compte = 1` (un seul cycle) | → `etat4` (sans condition) |
+| 4 | `etat4` (relâche) | on attend que le bouton soit relâché | `lance_tempo = 0`, `go_compte = 0` | `appui = 0` → `etat1` |
 
-Pour la visualisation, un **signal interne** `etat` (entier de 1 à 4) donne le numéro de l'état présent : `etat <= 1 when ep = attente else 2 when ep = mesure else 3 when ep = compte else 4;`. Il ne sert qu'à lire l'état sur le chronogramme. Ce n'est pas un port, et Quartus le supprime à la synthèse puisqu'il n'est relié à aucune sortie.
+Les états sont déclarés par `type state is (etat1, etat2, etat3, etat4);`, et le rôle de chacun est rappelé en commentaire dans le code.
 
-- **Anti-rebond** : un appui ne compte que si `appui` reste à 1 pendant toute la durée du timer (20 ms). Le moindre retour à 0 (rebond) ramène en `attente` et remet le timer à 0.
-- **Une incrémentation par appui** : l'état `compte` ne dure qu'un cycle et la machine passe ensuite en `relache`, où elle reste tant que le bouton est maintenu. Il faut relâcher puis réappuyer pour compter à nouveau.
-- Les rebonds au **relâchement** ne posent pas de problème non plus : ils ramènent au plus la machine en `mesure` pendant quelques microsecondes, ce qui est bien inférieur à 20 ms.
+Pour la visualisation, un **signal interne** `etat` (entier de 1 à 4) donne le numéro de l'état présent : `etat <= 1 when ep = etat1 else 2 when ep = etat2 else 3 when ep = etat3 else 4;`. Il ne sert qu'à lire l'état sur le chronogramme. Ce n'est pas un port, et Quartus le supprime à la synthèse puisqu'il n'est relié à aucune sortie.
+
+- **Anti-rebond** : un appui ne compte que si `appui` reste à 1 pendant toute la durée du timer (20 ms). Le moindre retour à 0 (rebond) ramène en `etat1` et remet le timer à 0.
+- **Une incrémentation par appui** : l'état `etat3` ne dure qu'un cycle et la machine passe ensuite en `etat4`, où elle reste tant que le bouton est maintenu. Il faut relâcher puis réappuyer pour compter à nouveau.
+- Les rebonds au **relâchement** ne posent pas de problème non plus : ils ramènent au plus la machine en `etat2` pendant quelques microsecondes, ce qui est bien inférieur à 20 ms.
 
 ### Timer 20 ms
 
-Un compteur `cpt_tempo` avance tant que la MAE envoie `lance_tempo = '1'` (état `mesure`) et revient à 0 sinon. Quand il atteint `duree - 1`, il signale `fin_tempo = '1'` à la MAE. Avec le générique **`duree = 1 000 000`**, cela représente 1 000 000 × 20 ns = **20 ms**. Le testbench réduit `duree` à 5.
+Un compteur `cpt_tempo` avance tant que la MAE envoie `lance_tempo = '1'` (état `etat2`) et revient à 0 sinon. Quand il atteint `duree - 1`, il signale `fin_tempo = '1'` à la MAE. Avec le générique **`duree = 1 000 000`**, cela représente 1 000 000 × 20 ns = **20 ms**. Le testbench réduit `duree` à 5.
 
 ### Compteur
 
@@ -87,16 +89,16 @@ Le testbench suit la structure du `TB_TimerLed` : `COMPONENT` instancié (`i1`) 
 | Instant | Stimulus sur `go` | Réaction | `dout` |
 |---|---|---|---|
 | 0 → 40 ns | `rst = '0'` | tout à 0 | 0 |
-| 100 → 300 ns | **rebonds** : appuis de 40, 60 et 20 ns | `appui` suit avec 2 cycles de retard ; la MAE passe en `mesure` puis revient en `attente` à chaque relâchement ; `fin_tempo` ne monte jamais | **0** |
+| 100 → 300 ns | **rebonds** : appuis de 40, 60 et 20 ns | `appui` suit avec 2 cycles de retard ; la MAE passe en `etat2` puis revient en `etat1` à chaque relâchement ; `fin_tempo` ne monte jamais | **0** |
 | 300 ns | **appui long** (jusqu'à 600 ns) | `appui = 1` à 330 ns ; `fin_tempo = 1` à 430 ns ; `go_compte = 1` de 450 à 470 ns | **1** à 470 ns |
 | 600 → 640 ns | relâchement avec un rebond de 20 ns | ignoré | 1 |
-| 800 ns | **appui maintenu** 600 ns (jusqu'à 1400 ns) | `go_compte = 1` de 950 à 970 ns, puis la MAE reste en `relache` jusqu'au relâchement | **2** à 970 ns, puis **reste à 2** |
+| 800 ns | **appui maintenu** 600 ns (jusqu'à 1400 ns) | `go_compte = 1` de 950 à 970 ns, puis la MAE reste en `etat4` jusqu'au relâchement | **2** à 970 ns, puis **reste à 2** |
 | 1500 ns | appui valide (200 ns) | `go_compte = 1` de 1650 à 1670 ns | **3** à 1670 ns |
 | 1800 ns | appui valide (200 ns) | `go_compte = 1` de 1950 à 1970 ns | **4** à 1970 ns |
 | 2100 ns | appui valide (200 ns) | `go_compte = 1` de 2250 à 2270 ns | **5** à 2270 ns |
 | 2400 ns | `rst = '0'` pendant 40 ns | reset asynchrone | **0** à 2400 ns |
 
-Entre l'appui (300 ns) et l'incrémentation (470 ns), il y a 170 ns : 2 cycles de synchronisation, 1 cycle pour entrer en `mesure`, 5 cycles de timer, puis 1 cycle en `compte`. Sur la carte, ce retard (20 ms + quelques dizaines de ns) est imperceptible.
+Entre l'appui (300 ns) et l'incrémentation (470 ns), il y a 170 ns : 2 cycles de synchronisation, 1 cycle pour entrer en `etat2`, 5 cycles de timer, puis 1 cycle en `etat3`. Sur la carte, ce retard (20 ms + quelques dizaines de ns) est imperceptible.
 
 Évolution du numéro d'état `etat` :
 
