@@ -91,8 +91,10 @@ Le testbench suit la structure du `TB_TimerLed` : `COMPONENT` instancié (`i1`) 
 | 300 ns | **appui long** (jusqu'à 600 ns) | `appui = 1` à 330 ns ; `fin_tempo = 1` à 430 ns ; `go_compte = 1` de 450 à 470 ns | **1** à 470 ns |
 | 600 → 640 ns | relâchement avec un rebond de 20 ns | ignoré | 1 |
 | 800 ns | **appui maintenu** 600 ns (jusqu'à 1400 ns) | `go_compte = 1` de 950 à 970 ns, puis la MAE reste en `relache` jusqu'au relâchement | **2** à 970 ns, puis **reste à 2** |
-| 1500 ns | `rst = '0'` pendant 40 ns | reset asynchrone | **0** à 1500 ns |
-| 1600 ns | nouvel appui (200 ns) | `go_compte = 1` de 1750 à 1770 ns | **1** à 1770 ns |
+| 1500 ns | appui valide (200 ns) | `go_compte = 1` de 1650 à 1670 ns | **3** à 1670 ns |
+| 1800 ns | appui valide (200 ns) | `go_compte = 1` de 1950 à 1970 ns | **4** à 1970 ns |
+| 2100 ns | appui valide (200 ns) | `go_compte = 1` de 2250 à 2270 ns | **5** à 2270 ns |
+| 2400 ns | `rst = '0'` pendant 40 ns | reset asynchrone | **0** à 2400 ns |
 
 Entre l'appui (300 ns) et l'incrémentation (470 ns), il y a 170 ns : 2 cycles de synchronisation, 1 cycle pour entrer en `mesure`, 5 cycles de timer, puis 1 cycle en `compte`. Sur la carte, ce retard (20 ms + quelques dizaines de ns) est imperceptible.
 
@@ -102,9 +104,9 @@ Entre l'appui (300 ns) et l'incrémentation (470 ns), il y a 170 ns : 2 cycles d
 - appui long : 2 à 350 ns, **3 à 450 ns** (pendant un seul cycle), 4 à 470 ns, 1 à 650 ns ;
 - rebond au relâchement : 2 à 670 ns, 1 à 690 ns (trop court, aucun comptage) ;
 - appui maintenu : 2 à 850 ns, **3 à 950 ns**, puis 4 de 970 à 1450 ns, 1 à 1450 ns ;
-- dernier appui : 2 à 1650 ns, **3 à 1750 ns**, 4 à 1770 ns, 1 à 1850 ns.
+- appuis valides suivants : 2 à 1550 ns, **3 à 1650 ns**, 4 à 1670 ns, 1 à 1750 ns ; puis 2 à 1850 ns, **3 à 1950 ns**, 4 à 1970 ns, 1 à 2050 ns ; puis 2 à 2150 ns, **3 à 2250 ns**, 4 à 2270 ns, 1 à 2350 ns.
 
-Le scénario a été vérifié avec GHDL (VHDL-93 et VHDL-2008) sur 2 µs : `dout`, `go_compte`, `fin_tempo` et `etat` correspondent exactement à ces valeurs.
+Le scénario a été vérifié avec GHDL (VHDL-93 et VHDL-2008) sur 2,5 µs : `dout`, `go_compte`, `fin_tempo` et `etat` correspondent exactement à ces valeurs.
 
 ### Lancer la simulation
 
@@ -118,7 +120,7 @@ add wave sim:/tb_compteur_antirebond/i1/etat
 add wave -radix unsigned sim:/tb_compteur_antirebond/i1/cpt_tempo
 add wave sim:/tb_compteur_antirebond/i1/fin_tempo
 add wave sim:/tb_compteur_antirebond/i1/go_compte
-run 2 us
+run 2500 ns
 ```
 
 Dans ModelSim, mettre `dout` en affichage décimal (clic droit > *Radix* > *Unsigned*).

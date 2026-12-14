@@ -55,9 +55,9 @@ begin
 		rst <= '0';                 -- reset au démarrage
 		wait for 2*clk_period;      -- 40 ns
 		rst <= '1';
-		wait for 73*clk_period;     -- 1500 ns
+		wait for 118*clk_period;    -- 2400 ns
 		rst <= '0';                 -- reset en fin de test : dout revient à 0
-		wait for 2*clk_period;      -- 1540 ns
+		wait for 2*clk_period;      -- 2440 ns
 		rst <= '1';
 		wait;
 end process;
@@ -74,18 +74,22 @@ begin
 		go <= '1'; wait for 1*clk_period;   -- 220 -> 240 ns
 		go <= '0'; wait for 1*clk_period;   -- 240 -> 260 ns
 		go <= '1'; wait for 2*clk_period;   -- 300 ns
-		-- 2) appui long (300 ns) -> une incrémentation
+		-- 2) appui long (300 ns) -> dout = 1
 		go <= '0'; wait for 15*clk_period;  -- 300 -> 600 ns
 		-- rebond au relâchement -> aucun comptage
 		go <= '1'; wait for 1*clk_period;   -- 600 -> 620 ns
 		go <= '0'; wait for 1*clk_period;   -- 620 -> 640 ns
 		go <= '1'; wait for 8*clk_period;   -- 800 ns
-		-- 3) appui maintenu très longtemps (600 ns) -> une seule incrémentation
+		-- 3) appui maintenu très longtemps (600 ns) -> une seule incrémentation : dout = 2
 		go <= '0'; wait for 30*clk_period;  -- 800 -> 1400 ns
-		go <= '1'; wait for 10*clk_period;  -- 1600 ns
-		-- 4) après le reset de 1500 ns, nouvel appui -> le comptage repart de 0
-		go <= '0'; wait for 10*clk_period;  -- 1600 -> 1800 ns
-		go <= '1';
+		go <= '1'; wait for 5*clk_period;   -- 1500 ns
+		-- 4) appuis valides successifs (200 ns chacun) -> dout = 3, 4 puis 5
+		go <= '0'; wait for 10*clk_period;  -- 1500 -> 1700 ns : dout = 3
+		go <= '1'; wait for 5*clk_period;   -- 1800 ns
+		go <= '0'; wait for 10*clk_period;  -- 1800 -> 2000 ns : dout = 4
+		go <= '1'; wait for 5*clk_period;   -- 2100 ns
+		go <= '0'; wait for 10*clk_period;  -- 2100 -> 2300 ns : dout = 5
+		go <= '1';                  -- 5) reset à 2400 ns : dout = 0
 		wait;
 end process;
 
