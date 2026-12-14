@@ -30,7 +30,6 @@
 
 - **Entrées** : `in1`, `in2` (plus `clk` et `rst`). Le texte du sujet parle de « in0, in1 », mais le schéma utilise `in1` et `in2` : on suit le schéma.
 - **Sortie** : `out1`.
-- **Sortie ajoutée pour l'observation** : `etat` (entier de 1 à 2), qui donne le numéro de l'état présent. Elle n'est pas dans le schéma du sujet ; elle sert à lire directement l'état actuel (1 ou 2) sur le chronogramme.
 - **États** : `etat1` (état initial, `out1 = '0'`) et `etat2` (`out1 = '1'`).
 - **Transitions** : `etat1 → etat2` si `in1 = '1'` ; `etat2 → etat1` si `in2 = '1'`. Sinon, la machine reste dans son état.
 - **Reset** : `rst = '1'` ramène la machine en `etat1`, de façon asynchrone (comme dans l'extrait du cours).
@@ -51,8 +50,6 @@ Structure imposée par le cours :
 | `sequentiel` | `clk, rst` | mémorise `ep <= es` à chaque front montant ; `ep <= etat1` si `rst = '1'` | séquentiel (bascules) |
 | `sorties` | `ep, in1, in2` | calcule `out1` à partir de `ep` | combinatoire |
 
-La sortie `etat` est calculée hors des 3 process, par une affectation concurrente : `etat <= 1 when ep = etat1 else 2;`. Elle suit `ep`, donc elle change en même temps que `out1`.
-
 Le `when others => es <= etat1;` du process `evolution` ramène la machine dans l'état initial si `ep` prenait une valeur imprévue. Dans `sorties`, `in1` et `in2` figurent dans la liste de sensibilité comme dans l'extrait du cours, mais ils ne sont pas utilisés : seul `ep` compte pour une machine de Moore.
 
 ## Simulation (ModelSim)
@@ -61,24 +58,24 @@ Le testbench suit la structure du `TB_TimerLed` : `COMPONENT` instancié (`i1`),
 
 ### Chronologie attendue (`clk_period = 20 ns`, fronts montants à 10, 30, 50… ns)
 
-| Instant | Stimulus | État (`etat`) | `out1` |
+| Instant | Stimulus | État | `out1` |
 |---|---|---|---|
-| 0 → 40 ns | `rst = '1'` | etat1 (1) | 0 |
-| 100 ns | `in1 = '1'` | etat1 (1) | 0 |
-| 110 ns | front montant avec `in1 = '1'` | **etat2 (2)** | **1** |
-| 140 ns | `in1 = '0'` | etat2 (2), mémorisé | 1 |
-| 200 ns | `in2 = '1'` | etat2 (2) | 1 |
-| 210 ns | front montant avec `in2 = '1'` | **etat1 (1)** | **0** |
-| 240 ns | `in2 = '0'` | etat1 (1) | 0 |
-| 300 → 340 ns | `in2 = '1'` alors qu'on est en etat1 | etat1 (1), aucun effet | 0 |
-| 400 ns | `in1 = '1'` | etat1 (1) | 0 |
-| 410 ns | front montant avec `in1 = '1'` | **etat2 (2)** | **1** |
-| 440 ns | `in1 = '0'` | etat2 (2) | 1 |
-| 500 ns | `rst = '1'` | **etat1 (1) immédiatement** (reset asynchrone) | **0** |
-| 540 ns | `rst = '0'` | etat1 (1) | 0 |
-| 600 ns | `in1 = '1'` et `in2 = '1'` ensemble | etat1 (1) | 0 |
-| 610, 630, 650 ns | fronts montants avec les deux entrées à 1 | etat2, etat1, etat2 (2, 1, 2) | 1, 0, 1 |
-| 660 ns | `in1 = '0'`, `in2 = '0'` | etat2 (2) | 1 |
+| 0 → 40 ns | `rst = '1'` | etat1 | 0 |
+| 100 ns | `in1 = '1'` | etat1 | 0 |
+| 110 ns | front montant avec `in1 = '1'` | **etat2** | **1** |
+| 140 ns | `in1 = '0'` | etat2 (mémorisé) | 1 |
+| 200 ns | `in2 = '1'` | etat2 | 1 |
+| 210 ns | front montant avec `in2 = '1'` | **etat1** | **0** |
+| 240 ns | `in2 = '0'` | etat1 | 0 |
+| 300 → 340 ns | `in2 = '1'` alors qu'on est en etat1 | etat1 (aucun effet) | 0 |
+| 400 ns | `in1 = '1'` | etat1 | 0 |
+| 410 ns | front montant avec `in1 = '1'` | **etat2** | **1** |
+| 440 ns | `in1 = '0'` | etat2 | 1 |
+| 500 ns | `rst = '1'` | **etat1 immédiatement** (reset asynchrone) | **0** |
+| 540 ns | `rst = '0'` | etat1 | 0 |
+| 600 ns | `in1 = '1'` et `in2 = '1'` ensemble | etat1 | 0 |
+| 610, 630, 650 ns | fronts montants avec les deux entrées à 1 | etat2, etat1, etat2 | 1, 0, 1 |
+| 660 ns | `in1 = '0'`, `in2 = '0'` | etat2 | 1 |
 
 Points à observer :
 
@@ -88,7 +85,7 @@ Points à observer :
 - **reset asynchrone** : à 500 ns, `out1` retombe à 0 sans attendre de front ;
 - **deux entrées à 1** : la machine bascule à chaque front (610, 630, 650 ns).
 
-Le scénario a été vérifié avec GHDL sur 700 ns : les valeurs de `out1` et de `etat` correspondent exactement au tableau.
+Le scénario a été vérifié avec GHDL sur 700 ns : les valeurs de `out1` correspondent exactement au tableau.
 
 ### Lancer la simulation
 
@@ -97,11 +94,12 @@ vlib work
 vcom -93 ex_mae.vhd TB_ex_mae.vhd
 vsim work.TB_ex_mae
 add wave sim:/tb_ex_mae/*
+add wave sim:/tb_ex_mae/i1/ep
 add wave sim:/tb_ex_mae/i1/es
 run 700 ns
 ```
 
-`etat` apparaît avec les autres signaux du testbench et affiche 1 ou 2. L'état suivant `es`, signal interne, s'affiche avec les noms `etat1` / `etat2`.
+ModelSim affiche `ep` et `es` directement avec les noms `etat1` / `etat2`.
 
 ### Captures
 
@@ -124,8 +122,6 @@ Les boutons KEY0 et KEY1 de la DE10-Nano sont **actifs à 0** (ils valent 0 quan
 | `in2` | PIN_W24 | SW1 | 3.3-V LVTTL |
 | `rst` | PIN_W20 | SW3 | 3.3-V LVTTL |
 | `out1` | PIN_W15 | LED0 | 3.3-V LVTTL |
-| `etat[0]` | PIN_AA24 | LED1 (allumée en etat1) | 3.3-V LVTTL |
-| `etat[1]` | PIN_V16 | LED2 (allumée en etat2) | 3.3-V LVTTL |
 
 Équivalent dans le fichier `.qsf` :
 
@@ -135,25 +131,19 @@ set_location_assignment PIN_Y24 -to in1
 set_location_assignment PIN_W24 -to in2
 set_location_assignment PIN_W20 -to rst
 set_location_assignment PIN_W15 -to out1
-set_location_assignment PIN_AA24 -to etat[0]
-set_location_assignment PIN_V16 -to etat[1]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to in1
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to in2
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to rst
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to out1
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to etat[0]
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to etat[1]
 ```
-
-**Sortie `etat` en synthèse** : Quartus code un port `integer range 1 to 2` sur **2 bits** (`etat[1..0]`), en binaire : 1 = `01`, 2 = `10`. Il faut donc lui affecter 2 broches. Sans affectation, Quartus placerait ces 2 sorties sur des broches quelconques (avertissement « pins not assigned »). On les met sur LED1 et LED2 : LED1 s'allume en etat1, LED2 en etat2. Les noms exacts des broches sont à vérifier dans le *Pin Planner* après *Analysis & Elaboration*.
 
 Les rebonds des interrupteurs ne gênent pas ici : un rebond sur `in1` ne peut qu'amener la machine en etat2, où elle se trouve déjà.
 
 ### Procédure de test et comportement attendu
 
-1. Tous les interrupteurs en bas. Monter puis redescendre SW3 (reset) : LED0 éteinte, LED1 allumée (etat1).
-2. Monter SW0 (`in1`) : LED0 s'allume, LED1 s'éteint et LED2 s'allume (etat2).
+1. Tous les interrupteurs en bas. Monter puis redescendre SW3 (reset) : LED0 éteinte (etat1).
+2. Monter SW0 (`in1`) : LED0 s'allume (etat2).
 3. Redescendre SW0 : LED0 **reste allumée** (l'état est mémorisé).
 4. Monter SW1 (`in2`) : LED0 s'éteint (etat1). Redescendre SW1 : elle reste éteinte.
 5. Monter SW1 seul en etat1 : rien ne change.

@@ -14,8 +14,7 @@ entity ex_mae is
 			rst		: in  std_logic;    -- reset asynchrone actif HAUT (comme dans le cours)
 			in1		: in  std_logic;    -- transition etat1 -> etat2
 			in2		: in  std_logic;    -- transition etat2 -> etat1
-			out1	: out std_logic;    -- sortie
-			etat	: out integer range 1 to 2);  -- numero de l'etat present (1 ou 2), pour le chronogramme
+			out1	: out std_logic);   -- sortie
 end ex_mae;
 
 architecture arch_ex_mae of ex_mae is
@@ -58,8 +57,5 @@ begin
 			when others => out1 <= '1';
 		end case;
 	end process;
-
-	-- numero de l'etat present, visible directement sur le chronogramme
-	etat <= 1 when ep = etat1 else 2;
 
 end arch_ex_mae;
