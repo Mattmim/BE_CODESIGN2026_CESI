@@ -8,7 +8,8 @@
 |---|---|
 | [`src/compteur_0_15.vhd`](src/compteur_0_15.vhd) | Compteur synchrone 4 bits (entité `compteur_0_15`) |
 | [`tb/TB_compteur_0_15.vhd`](tb/TB_compteur_0_15.vhd) | Testbench ModelSim auto-vérifiant |
-| `captures/` | Chronogrammes ModelSim *(à ajouter)* |
+| [`captures/sim_0_560ns.png`](captures/sim_0_560ns.png) | Chronogramme de 0 à 560 ns (démarrage, premier passage 15 → 0, reset) |
+| [`captures/sim_480_1000ns.png`](captures/sim_480_1000ns.png) | Chronogramme de 480 à 1000 ns (reset, reprise, second passage 15 → 0, fin) |
 
 ## Description
 
@@ -62,11 +63,26 @@ run 1 us
 
 ### Captures
 
-*(à compléter : chronogramme complet, et zoom sur le passage 15 → 0 et sur le reset)*
+Signaux affichés : `clk`, `rst`, `q` (en décimal, puis détaillé bit par bit `q(3)` à `q(0)`) et `fin`.
+
+**De 0 à 560 ns**
+
+![Chronogramme 0 à 560 ns](captures/sim_0_560ns.png)
+
+**De 480 à 1000 ns**
+
+![Chronogramme 480 à 1000 ns](captures/sim_480_1000ns.png)
 
 ### Analyse
 
-*(à compléter avec les mesures relevées sur les captures)*
+- **Reset initial** : `q` reste à 0 tant que `rst = '0'` (0 à 45 ns), malgré les fronts d'horloge à 10 et 30 ns.
+- **Comptage** : dès le front de 50 ns, `q` prend la valeur 1, puis augmente de 1 à chaque front montant (toutes les 20 ns) : 2, 3, … jusqu'à 15 à 330 ns.
+- **Passage de 15 à 0** : au front de 350 ns, `q` revient à 0 puis repart à 1, 2, … Sur le détail des bits, on voit que `q(0)` change à chaque front, `q(1)` tous les 2 fronts, `q(2)` tous les 4 et `q(3)` tous les 8 : c'est le comptage binaire naturel. `q(3)` passe à 1 de 8 à 15 (190 à 350 ns), puis retombe avec les autres bits au retour à 0.
+- **Reset en cours de comptage** : à 505 ns, `q` vaut 7 et tombe à 0 immédiatement, au milieu d'une période d'horloge, sans attendre le front de 510 ns. Cela confirme que le reset est **asynchrone**. Il reste à 0 jusqu'à 565 ns.
+- **Reprise** : le comptage repart de 1 au front de 570 ns, atteint 15 à 850 ns et revient à 0 à 870 ns, soit exactement 16 fronts (320 ns) après la reprise.
+- **Fin** : `fin` passe à TRUE à 950 ns, l'horloge s'arrête et `q` reste figé à 4.
+
+Le compteur parcourt bien les 16 valeurs de 0 à 15 puis reboucle, et le reset actif bas le remet à 0 à tout moment. Le comportement est **conforme** à l'énoncé.
 
 ## Sur la carte (pour plus tard)
 
