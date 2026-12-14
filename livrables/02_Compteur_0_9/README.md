@@ -10,7 +10,7 @@
 |---|---|
 | [`src/compteur_0_9.vhd`](src/compteur_0_9.vhd) | Compteur synchrone 0 à 9 (entité `compteur_0_9`) |
 | [`tb/TB_compteur_0_9.vhd`](tb/TB_compteur_0_9.vhd) | Testbench ModelSim auto-vérifiant |
-| `captures/` | Chronogrammes ModelSim et photo de la carte *(à ajouter)* |
+| `captures/` | Chronogrammes ModelSim *(à ajouter)* |
 
 ## Modification par rapport à l'exercice 1
 
@@ -106,4 +106,6 @@ Conclusion : pour observer le comptage, il faut ralentir la cadence avec un **di
 
 ### Observation sur la carte
 
-*(à compléter : aspect des LEDs, effet de KEY0, éventuellement une photo)*
+Après programmation de la DE10-Nano, on observe que **les quatre LEDs LED0 à LED3 sont toutes allumées en même temps, en permanence**. Il est impossible de voir le compteur passer d'une valeur à l'autre.
+
+Cette observation confirme la remarque ci-dessus. Le compteur fonctionne (la simulation le prouve), mais il change de valeur toutes les 20 ns, soit 50 millions de fois par seconde. C'est bien trop rapide pour l'œil, qui ne perçoit que la moyenne : chaque LED semble simplement allumée. Pour rendre le comptage visible, il faut ralentir sa cadence à l'aide d'un diviseur de fréquence : c'est l'objet de l'exercice 3 (un pas par seconde).
