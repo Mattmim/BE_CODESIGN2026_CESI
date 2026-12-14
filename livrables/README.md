@@ -15,5 +15,5 @@ Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), 
 | 2. Compteur 0 à 9 + test sur carte | [`02_Compteur_0_9`](02_Compteur_0_9/) | Terminé : simulé et testé sur carte (comptage invisible à 50 MHz, comme prévu) |
 | 3. Compteur 0 à 9 cadencé à 1 s | [`03_Compteur_0_9_1s`](03_Compteur_0_9_1s/) | Simulé ; test sur carte à faire |
 | 4. Machine à états `ex_mae` | [`04_MAE`](04_MAE/) | Simulé ; test sur carte à faire |
-| 5. Compteur incrémenté par bouton avec anti-rebond 20 ms | | À faire |
+| 5. Compteur incrémenté par bouton avec anti-rebond 20 ms | [`05_Compteur_antirebond`](05_Compteur_antirebond/) | Code et testbench écrits ; simulation et test carte à faire |
 | 6. SOPC Nios II `sopc_compteur` + programme C | | À faire |
