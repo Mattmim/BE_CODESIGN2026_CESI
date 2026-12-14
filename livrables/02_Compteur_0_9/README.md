@@ -9,7 +9,7 @@
 | Fichier | Rôle |
 |---|---|
 | [`src/compteur_0_9.vhd`](src/compteur_0_9.vhd) | Compteur synchrone 0 à 9 (entité `compteur_0_9`) |
-| [`tb/TB_compteur_0_9.vhd`](tb/TB_compteur_0_9.vhd) | Testbench ModelSim auto-vérifiant |
+| [`tb/TB_compteur_0_9.vhd`](tb/TB_compteur_0_9.vhd) | Testbench ModelSim (style `TB_TimerLed`, validation visuelle) |
 | `captures/` | Chronogrammes ModelSim *(à ajouter)* |
 
 ## Modification par rapport à l'exercice 1
@@ -20,26 +20,27 @@ Un cycle complet dure maintenant 10 × 20 ns = 200 ns à 50 MHz.
 
 ## Simulation (ModelSim)
 
-### Scénario du testbench (`T_CLK = 20 ns`, fronts montants à 10, 30, 50… ns)
+Le testbench reprend la structure du `TB_TimerLed` fourni : le compteur est déclaré comme `COMPONENT` et instancié (`i1`), un process `clk_process` génère l'horloge en boucle, et un process `rst_process` pilote le reset. Il n'y a pas de vérification automatique : la validation se fait visuellement sur le chronogramme.
+
+### Scénario (`clk_period = 20 ns`, fronts montants à 10, 30, 50… ns)
 
 | Instant | Action | Valeur attendue de `q` |
 |---|---|---|
-| 0 → 45 ns | `rst = '0'` | 0 |
+| 0 → 40 ns | `rst = '0'` pendant 2 périodes | 0 |
+| 40 ns | `rst = '1'`, le comptage démarre | 0 |
 | 50 ns | 1er front après le reset | 1 |
 | 210 ns | | 9 |
 | 230 ns | passage de 9 à 0 | 0 |
 | 410 → 430 ns | deuxième passage de 9 à 0 | 9 puis 0 |
-| 490 ns | | 3 |
-| 505 ns | `rst = '0'` en cours de comptage | 0 immédiatement (reset asynchrone) |
-| 565 ns | vérification `q = "0000"` par `assert`, puis `rst = '1'` | 0 |
-| 570 ns | reprise du comptage | 1 |
-| 730 → 750 ns | passage de 9 à 0 | 9 puis 0 |
-| 930 → 950 ns | passage de 9 à 0 | 9 puis 0 |
-| 990 ns | arrêt de l'horloge, message « Fin de simulation » | 2 |
+| 530 ns | | 5 |
+| 540 ns | `rst = '0'` en cours de comptage (après 25 périodes) | 0 immédiatement (reset asynchrone) |
+| 600 ns | `rst = '1'` après 3 périodes de reset | 0 |
+| 610 ns | reprise du comptage | 1 |
+| 770 → 790 ns | passage de 9 à 0 | 9 puis 0 |
 
-Le process `verif` compare `q` à un modèle de référence à chaque front, et vérifie que `q` ne dépasse jamais 9. Une simulation correcte n'affiche que « Fin de simulation ».
+L'horloge tourne en continu (`while true loop`) : la simulation doit donc être arrêtée par la durée du `run`.
 
-Le testbench a été vérifié avec GHDL (VHDL-93 et VHDL-2008) : aucune erreur. En modifiant volontairement le compteur pour qu'il reboucle à 10, le testbench signale bien l'erreur à 231 ns (`q = 10`).
+Le scénario a été vérifié avec GHDL sur 800 ns : les valeurs de `q` correspondent exactement au tableau ci-dessus.
 
 ### Lancer la simulation
 
@@ -48,7 +49,7 @@ vlib work
 vcom -93 compteur_0_9.vhd TB_compteur_0_9.vhd
 vsim work.TB_compteur_0_9
 add wave -radix unsigned sim:/tb_compteur_0_9/*
-run 1 us
+run 800 ns
 ```
 
 ### Captures
