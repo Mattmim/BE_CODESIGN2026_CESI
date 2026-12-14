@@ -8,7 +8,7 @@
 | Fichier | Rôle |
 |---|---|
 | [`src/compteur_0_9_1s.vhd`](src/compteur_0_9_1s.vhd) | Diviseur + compteur 0 à 9 (entité `compteur_0_9_1s`) |
-| [`tb/TB_compteur_0_9_1s.vhd`](tb/TB_compteur_0_9_1s.vhd) | Testbench ModelSim auto-vérifiant (diviseur réduit à 5) |
+| [`tb/TB_compteur_0_9_1s.vhd`](tb/TB_compteur_0_9_1s.vhd) | Testbench ModelSim (style `TB_TimerLed`, diviseur réduit à 5, validation visuelle) |
 | `captures/` | Chronogrammes ModelSim et photo de la carte *(à ajouter)* |
 
 ## Principe
@@ -36,29 +36,32 @@ Le paramètre générique `max` permet au testbench d'utiliser un diviseur rédu
 
 ## Simulation (ModelSim)
 
-Le testbench utilise **`max = 5`** : `q` avance de 1 toutes les 5 × 20 ns = **100 ns**.
+Le testbench reprend la structure du `TB_TimerLed` fourni : le compteur est déclaré comme `COMPONENT` (avec son générique `max`) et instancié (`i1`) avec **`GENERIC MAP (max => 5)`**, un process `clk_process` génère l'horloge en boucle et un process `rst_process` pilote le reset. La validation se fait visuellement sur le chronogramme.
 
-### Chronologie attendue (fronts montants à 10, 30, 50… ns)
+Avec `max = 5`, `q` avance de 1 toutes les 5 × 20 ns = **100 ns** (au lieu de 1 s sur la carte).
+
+### Chronologie attendue (`clk_period = 20 ns`, fronts montants à 10, 30, 50… ns)
 
 | Instant | Événement | Valeur de `q` |
 |---|---|---|
-| 0 → 45 ns | `rst = '0'` | 0 |
-| 130 ns | 1re impulsion `en` (5 fronts après le reset, à 50, 70, 90, 110 et 130 ns) | 0 |
+| 0 → 40 ns | `rst = '0'` pendant 2 périodes | 0 |
+| 40 ns | `rst = '1'`, le diviseur démarre | 0 |
+| 130 ns | 1re impulsion `en` (5e front après le reset : 50, 70, 90, 110, 130 ns) | 0 |
 | 150 ns | le compteur prend en compte `en` | 1 |
 | 250, 350… 950 ns | une impulsion `en` toutes les 100 ns, +1 à chaque fois | 2, 3… 9 |
 | 1050 ns | passage de 9 à 0 | 0 |
 | 1150, 1250 ns | | 1, 2 |
-| 1295 ns | `rst = '0'` en cours de comptage | 0 immédiatement |
-| 1355 ns | vérification `q = "0000"` par `assert`, puis `rst = '1'` | 0 |
-| 1450 ns | 1re impulsion `en` après la reprise (le diviseur repart aussi de 0) | 0 |
-| 1470, 1570, 1670 ns | | 1, 2, 3 |
-| 1700 ns | arrêt de l'horloge, message « Fin de simulation » | 3 |
+| 1280 ns | `rst = '0'` en cours de comptage (après 62 périodes) | 0 immédiatement (reset asynchrone) |
+| 1340 ns | `rst = '1'` après 3 périodes de reset ; le diviseur repart aussi de 0 | 0 |
+| 1430 ns | 1re impulsion `en` après la reprise | 0 |
+| 1450 ns | | 1 |
+| 1550 ns | | 2 |
 
-`en` est à 1 pendant un seul cycle, et `q` change sur le front **suivant** (20 ns après le front où `en` monte). Cela vient de ce que `en` est lui-même une sortie de bascule.
+`en` est à 1 pendant un seul cycle, et `q` change sur le front **suivant** (20 ns après le front où `en` monte), car `en` est lui-même une sortie de bascule.
 
-Le process `verif` contrôle chaque changement de `q` en dehors du reset : ce doit être un +1 modulo 10, et deux changements consécutifs doivent être séparés d'exactement 100 ns. Une simulation correcte n'affiche que « Fin de simulation ».
+L'horloge tourne en continu (`while true loop`) : la simulation est arrêtée par la durée du `run`.
 
-Le testbench a été vérifié avec GHDL (VHDL-93 et VHDL-2008) : aucune erreur. Deux modifications volontaires du code sont bien détectées : un compteur qui va jusqu'à 10 (erreur à 1050 ns) et un diviseur par 4 au lieu de 5 (erreur à 210 ns, écart de 80 ns).
+Le scénario a été vérifié avec GHDL sur 1600 ns : les valeurs de `q` et de `en` correspondent exactement au tableau ci-dessus.
 
 ### Lancer la simulation
 
@@ -67,9 +70,9 @@ vlib work
 vcom -93 compteur_0_9_1s.vhd TB_compteur_0_9_1s.vhd
 vsim work.TB_compteur_0_9_1s
 add wave -radix unsigned sim:/tb_compteur_0_9_1s/*
-add wave sim:/tb_compteur_0_9_1s/dut/en
-add wave -radix unsigned sim:/tb_compteur_0_9_1s/dut/cpt_div
-run 2 us
+add wave sim:/tb_compteur_0_9_1s/i1/en
+add wave -radix unsigned sim:/tb_compteur_0_9_1s/i1/cpt_div
+run 1600 ns
 ```
 
 ### Captures
