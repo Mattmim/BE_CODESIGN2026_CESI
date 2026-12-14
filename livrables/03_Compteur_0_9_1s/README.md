@@ -61,7 +61,7 @@ Avec `max = 5`, `q` avance de 1 toutes les 5 × 20 ns = **100 ns** (au lieu de 1
 
 `en` est à 1 pendant un seul cycle, et `q` change sur le front **suivant** (20 ns après le front où `en` monte), car `en` est lui-même une sortie de bascule.
 
-L'horloge tourne en continu (`while true loop`) : la simulation est arrêtée par la durée du `run`.
+L'horloge tourne en continu (`while true loop`) : la simulation est arrêtée par la durée du `run` (1600 ns suffisent pour voir le reset et la reprise ; 4 µs montrent deux cycles complets de plus).
 
 Le scénario a été vérifié avec GHDL sur 1600 ns : les valeurs de `q` et de `en` correspondent exactement au tableau ci-dessus.
 
@@ -74,7 +74,7 @@ vsim work.TB_compteur_0_9_1s
 add wave -radix unsigned sim:/tb_compteur_0_9_1s/*
 add wave sim:/tb_compteur_0_9_1s/i1/en
 add wave -radix unsigned sim:/tb_compteur_0_9_1s/i1/cpt_div
-run 1600 ns
+run 4 us
 ```
 
 ### Captures
