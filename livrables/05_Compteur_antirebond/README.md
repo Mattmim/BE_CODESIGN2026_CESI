@@ -8,6 +8,7 @@
 |---|---|
 | [`src/compteur_antirebond.vhd`](src/compteur_antirebond.vhd) | Synchronisation du bouton, MAE, timer 20 ms et compteur 4 bits (entité `compteur_antirebond`) |
 | [`tb/TB_compteur_antirebond.vhd`](tb/TB_compteur_antirebond.vhd) | Testbench ModelSim (style `TB_TimerLed`, timer réduit à 5 cycles, validation visuelle) |
+| [`schemas/mae_antirebond.png`](schemas/mae_antirebond.png) | Diagramme de la machine à états (aussi en `.svg`) |
 | `captures/` | Chronogrammes ModelSim et test sur carte *(à ajouter)* |
 
 ## Architecture (schéma du sujet)
@@ -34,18 +35,46 @@ Toute la conception est **synchrone sur l'horloge 50 MHz**, avec un reset asynch
 
 ### Machine à états (3 process, comme à l'exercice 4)
 
+![Machine à états de l'exercice 5](schemas/mae_antirebond.png)
+
+*Diagramme aussi disponible en vectoriel : [`schemas/mae_antirebond.svg`](schemas/mae_antirebond.svg).*
+
+Lecture du diagramme : chaque état porte ses **actions** (valeurs des sorties `lance_tempo` et `go_compte`, machine de Moore), et chaque flèche porte sa **condition de transition**, évaluée au front montant de `clk`. `appui` est l'inverse de `go`, après synchronisation sur l'horloge.
+
+| Depuis | Condition | Vers |
+|---|---|---|
+| (n'importe quel état) | `rst = '0'` (reset asynchrone) | etat1 |
+| etat1 (attente) | `appui = 1` | etat2 |
+| etat1 (attente) | `appui = 0` | etat1 (reste) |
+| etat2 (mesure) | `appui = 0` (rebond, appui trop court) | etat1 |
+| etat2 (mesure) | `appui = 1` et `fin_tempo = 1` | etat3 |
+| etat2 (mesure) | `appui = 1` et `fin_tempo = 0` | etat2 (reste) |
+| etat3 (compte) | toujours (après 1 cycle) | etat4 |
+| etat4 (relâche) | `appui = 0` | etat1 |
+| etat4 (relâche) | `appui = 1` | etat4 (reste) |
+
+Version texte (Mermaid) du même diagramme :
+
 ```mermaid
 stateDiagram-v2
-    [*] --> E1 : rst = 0
-    E1 : etat1 - attente
-    E2 : etat2 - mesure (lance_tempo = 1)
-    E3 : etat3 - compte (go_compte = 1)
-    E4 : etat4 - relache
-    E1 --> E2 : appui = 1
-    E2 --> E1 : appui = 0 (rebond)
-    E2 --> E3 : fin_tempo = 1
-    E3 --> E4 : après 1 cycle
-    E4 --> E1 : appui = 0
+    direction LR
+    [*] --> etat1 : rst = 0
+    etat1 : etat1 - attente
+    etat1 : lance_tempo = 0, go_compte = 0
+    etat2 : etat2 - mesure
+    etat2 : lance_tempo = 1, go_compte = 0
+    etat3 : etat3 - compte
+    etat3 : lance_tempo = 0, go_compte = 1
+    etat4 : etat4 - relache
+    etat4 : lance_tempo = 0, go_compte = 0
+    etat1 --> etat1 : appui = 0
+    etat1 --> etat2 : appui = 1
+    etat2 --> etat1 : appui = 0 (rebond)
+    etat2 --> etat2 : appui = 1 et fin_tempo = 0
+    etat2 --> etat3 : appui = 1 et fin_tempo = 1
+    etat3 --> etat4 : toujours (1 cycle)
+    etat4 --> etat4 : appui = 1
+    etat4 --> etat1 : appui = 0
 ```
 
 | N° | État (rôle) | Description | Sorties | Transitions |
