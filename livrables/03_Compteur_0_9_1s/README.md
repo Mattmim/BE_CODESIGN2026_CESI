@@ -9,7 +9,9 @@
 |---|---|
 | [`src/compteur_0_9_1s.vhd`](src/compteur_0_9_1s.vhd) | Diviseur + compteur 0 à 9 (entité `compteur_0_9_1s`) |
 | [`tb/TB_compteur_0_9_1s.vhd`](tb/TB_compteur_0_9_1s.vhd) | Testbench ModelSim (style `TB_TimerLed`, diviseur réduit à 5, validation visuelle) |
-| `captures/` | Chronogrammes ModelSim et photo de la carte *(à ajouter)* |
+| [`captures/sim_0_2100ns.png`](captures/sim_0_2100ns.png) | Chronogramme de 0 à 2100 ns environ (démarrage, passage 9 → 0, reset, reprise) |
+| [`captures/sim_1300_3300ns.png`](captures/sim_1300_3300ns.png) | Chronogramme de 1300 à 3300 ns environ (reprise après le reset, deux cycles 0 → 9) |
+| `captures/` | Photo ou vidéo de la carte *(à ajouter)* |
 
 ## Principe
 
@@ -77,11 +79,26 @@ run 1600 ns
 
 ### Captures
 
-*(à compléter)*
+La simulation a été lancée sur **4 µs** (`run 4 us`), pour voir plusieurs cycles complets après le reset. L'échelle de temps de ModelSim est en ps (1 000 000 ps = 1 µs). Signaux affichés : `clk`, `rst` et `q` (en décimal).
+
+**De 0 à 2100 ns environ**
+
+![Chronogramme 0 à 2100 ns](captures/sim_0_2100ns.png)
+
+**De 1300 à 3300 ns environ**
+
+![Chronogramme 1300 à 3300 ns](captures/sim_1300_3300ns.png)
 
 ### Analyse
 
-*(à compléter avec les mesures relevées sur les captures)*
+- **Reset initial** : `q` reste à 0 tant que `rst = '0'` (0 à 40 ns), puis encore jusqu'à 150 ns : le diviseur doit d'abord compter ses 5 cycles avant de produire la première impulsion `en`.
+- **Comptage à pas constant** : `q` passe à 1 à 150 ns, puis augmente de 1 toutes les **100 ns** (2 à 250 ns, 3 à 350 ns…) jusqu'à 9 à 950 ns. Entre deux incréments, `q` reste stable pendant 5 périodes d'horloge, alors que `clk` continue de battre : c'est l'effet de l'impulsion d'autorisation. 100 ns = 5 × 20 ns, ce qui correspond bien à `max = 5`.
+- **Passage de 9 à 0** : à 1050 ns, `q` revient à 0 puis repart (1 à 1150 ns, 2 à 1250 ns).
+- **Reset en cours de comptage** : à 1280 ns, `rst` passe à 0 et `q` tombe de 2 à 0 immédiatement, entre deux fronts : le reset est bien asynchrone.
+- **Reprise** : `rst` revient à 1 à 1340 ns. Le diviseur ayant lui aussi été remis à 0, la première incrémentation arrive 5 cycles plus tard : `q = 1` à 1450 ns.
+- **Cycles suivants** : la deuxième capture montre deux cycles complets 0 → 9 après la reprise (9 à 2250 ns, 0 à 2350 ns, 9 à 3250 ns), toujours avec un pas de 100 ns. À la fin de la simulation (4 µs), `q` vaut 6, ce qui est cohérent (0 à 3350 ns, puis 6 incréments).
+
+Le compteur parcourt bien 0 à 9 en boucle, avec un incrément tous les `max` cycles d'horloge, et le reset le remet à 0 à tout moment. Le comportement est **conforme**. Sur la carte, avec `max = 50 000 000`, le pas sera de 50 000 000 × 20 ns = **1 s**.
 
 ## Test sur la carte DE10-Nano
 
