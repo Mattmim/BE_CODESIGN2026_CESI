@@ -10,7 +10,7 @@ Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), 
 
 | Exercice | Dossier | État |
 |---|---|---|
-| Prise en main : TimerLed (`BE_Start`), LED à 1 Hz | [`00_TimerLed_BE_Start`](00_TimerLed_BE_Start/) | Fait (simulé et testé sur carte) |
+| Prise en main : TimerLed (`BE_Start`), LED à 1 Hz | [`00_TimerLed_BE_Start`](00_TimerLed_BE_Start/) | Simulé ; test sur carte à confirmer |
 | 1. Compteur 0 à 15 | | À faire |
 | 2. Compteur 0 à 9 + test sur carte | | À faire |
 | 3. Compteur 0 à 9 cadencé à 1 s | | À faire |

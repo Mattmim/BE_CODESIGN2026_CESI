@@ -67,7 +67,9 @@ Error (209015): Can't configure device. Expected JTAG ID code 0x02D110DD for dev
 
 Cause : le projet avait été compilé pour un autre device que celui présent sur la carte (l'ID JTAG attendu par le `.sof` ne correspondait pas à celui lu sur la carte).
 
-Correction : dans *Assignments > Device*, sélection du device **5CSEBA6U23I7**, recompilation complète, puis reprogrammation. La LED clignote ensuite à 1 Hz et KEY0 l'éteint tant qu'il est maintenu.
+Correction : dans *Assignments > Device*, sélection du device **5CSEBA6U23I7**, recompilation complète, puis reprogrammation.
+
+**Résultat sur carte** : *(à compléter : LED0 clignote-t-elle à 1 Hz, KEY0 l'éteint-il tant qu'il est maintenu ?)*
 
 ## Simulation (ModelSim)
 
