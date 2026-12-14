@@ -67,8 +67,8 @@ vlib work
 vcom -93 compteur_0_9_1s.vhd TB_compteur_0_9_1s.vhd
 vsim work.TB_compteur_0_9_1s
 add wave -radix unsigned sim:/tb_compteur_0_9_1s/*
-add wave sim:/tb_compteur_0_9_1s/DUT/en
-add wave -radix unsigned sim:/tb_compteur_0_9_1s/DUT/cpt_div
+add wave sim:/tb_compteur_0_9_1s/dut/en
+add wave -radix unsigned sim:/tb_compteur_0_9_1s/dut/cpt_div
 run 2 us
 ```
 
