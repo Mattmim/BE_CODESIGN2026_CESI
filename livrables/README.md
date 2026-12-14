@@ -1,0 +1,19 @@
+# Livrables du TP VHDL Codesign 2026
+
+Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), les captures (`captures/`) et un `README.md` qui sert de base au rapport.
+
+**Environnement** : Quartus Prime 18.1, ModelSim, Nios II SBT.
+**Carte** : Terasic DE10-Nano, FPGA Cyclone V SE 5CSEBA6U23I7, horloge 50 MHz (FPGA_CLK1_50), 8 LEDs, 2 boutons KEY, 4 interrupteurs.
+(Le sujet prévoit une DE0-Nano / Cyclone IV : les affectations de broches sont adaptées à la DE10-Nano.)
+
+## Avancement
+
+| Exercice | Dossier | État |
+|---|---|---|
+| Prise en main : TimerLed (`BE_Start`), LED à 1 Hz | [`00_TimerLed_BE_Start`](00_TimerLed_BE_Start/) | Fait (simulé et testé sur carte) |
+| 1. Compteur 0 à 15 | | À faire |
+| 2. Compteur 0 à 9 + test sur carte | | À faire |
+| 3. Compteur 0 à 9 cadencé à 1 s | | À faire |
+| 4. Machine à états `ex_mae` | | À faire |
+| 5. Compteur incrémenté par bouton avec anti-rebond 20 ms | | À faire |
+| 6. SOPC Nios II `sopc_compteur` + programme C | | À faire |
