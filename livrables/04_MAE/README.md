@@ -8,7 +8,8 @@
 |---|---|
 | [`src/ex_mae.vhd`](src/ex_mae.vhd) | Machine à états (entité `ex_mae`, 3 process) |
 | [`tb/TB_ex_mae.vhd`](tb/TB_ex_mae.vhd) | Testbench ModelSim (style `TB_TimerLed`, validation visuelle) |
-| `captures/` | Chronogrammes ModelSim et test sur carte *(à ajouter)* |
+| [`captures/sim_0_700ns.png`](captures/sim_0_700ns.png) | Chronogramme ModelSim de 0 à 700 ns environ |
+| `captures/` | Test sur carte *(à ajouter)* |
 
 ## Spécification (schéma du sujet)
 
@@ -99,15 +100,28 @@ add wave sim:/tb_ex_mae/i1/es
 run 700 ns
 ```
 
-ModelSim affiche `ep` et `es` directement avec les noms `etat1` / `etat2`.
+Pour voir l'état actuel sur le chronogramme, on ajoute le signal interne `ep` (état présent) depuis l'instance `i1` : ModelSim l'affiche directement avec les noms `etat1` / `etat2`, de même que l'état suivant `es`.
 
-### Captures
+### Capture
 
-*(à compléter)*
+Signaux affichés : `clk`, `rst`, `in1`, `in2`, `out1` et l'état présent `/tb_ex_mae/i1/etat`, affiché sous forme de numéro (1 ou 2). La simulation a été lancée sur 1000 ns ; la vue montre les 700 premières nanosecondes environ.
+
+> Pour cette capture, une version locale d'`ex_mae` contenait un **signal interne** `etat` (numéro de l'état présent, 1 ou 2), ajouté uniquement pour la lisibilité du chronogramme. Il ne change pas le fonctionnement de la machine et ne figure pas dans le code livré. Avec le code du dépôt, on obtient la même information en affichant `ep` (`add wave sim:/tb_ex_mae/i1/ep`), qui vaut `etat1` / `etat2`.
+
+![Chronogramme 0 à 700 ns](captures/sim_0_700ns.png)
 
 ### Analyse
 
-*(à compléter)*
+- **Reset initial** (0 à 40 ns) : la machine est en etat1, `out1 = 0`.
+- **etat1 → etat2** : `in1` passe à 1 à 100 ns, mais l'état et `out1` ne changent qu'au **front montant de 110 ns** (`etat` passe à 2, `out1` à 1). La machine est bien **synchrone** : les entrées ne sont prises en compte que sur les fronts d'horloge.
+- **Mémorisation** : `in1` retombe à 0 à 140 ns, mais la machine reste en etat2 et `out1` reste à 1 jusqu'à 210 ns.
+- **etat2 → etat1** : `in2` passe à 1 à 200 ns ; au front de 210 ns, `etat` revient à 1 et `out1` à 0.
+- **Entrée sans effet** : l'impulsion de `in2` entre 300 et 340 ns ne change rien, car en etat1 seule `in1` provoque une transition.
+- **etat1 → etat2** à nouveau au front de 410 ns (`in1 = 1` depuis 400 ns).
+- **Reset asynchrone** : `rst` passe à 1 à 500 ns alors que la machine est en etat2 ; `etat` revient à 1 et `out1` à 0 **immédiatement**, sans attendre de front d'horloge. La machine reste en etat1 après le relâchement à 540 ns.
+- **Deux entrées à 1** (600 à 660 ns) : la condition de transition est vraie dans les deux états, donc la machine change d'état à chaque front (610, 630, 650 ns) : `etat` vaut 2, 1, 2 et `out1` 1, 0, 1. Elle reste ensuite en etat2.
+
+Toutes les transitions du schéma sont respectées, la sortie ne dépend que de l'état présent (machine de Moore) et le reset ramène toujours en etat1. Le comportement est **conforme**.
 
 ## Test sur la carte DE10-Nano
 
