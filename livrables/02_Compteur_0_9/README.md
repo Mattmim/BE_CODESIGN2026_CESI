@@ -10,7 +10,7 @@
 |---|---|
 | [`src/compteur_0_9.vhd`](src/compteur_0_9.vhd) | Compteur synchrone 0 à 9 (entité `compteur_0_9`) |
 | [`tb/TB_compteur_0_9.vhd`](tb/TB_compteur_0_9.vhd) | Testbench ModelSim (style `TB_TimerLed`, validation visuelle) |
-| `captures/` | Chronogrammes ModelSim *(à ajouter)* |
+| [`captures/sim_0_740ns.png`](captures/sim_0_740ns.png) | Chronogramme ModelSim de 0 à 740 ns environ |
 
 ## Modification par rapport à l'exercice 1
 
@@ -52,13 +52,21 @@ add wave -radix unsigned sim:/tb_compteur_0_9/*
 run 800 ns
 ```
 
-### Captures
+### Capture
 
-*(à compléter)*
+Signaux affichés : `clk`, `rst` et `q` (en décimal). La simulation a été lancée sur 1000 ns ; la vue montre les 740 premières nanosecondes environ.
+
+![Chronogramme 0 à 740 ns](captures/sim_0_740ns.png)
 
 ### Analyse
 
-*(à compléter avec les mesures relevées sur les captures)*
+- **Reset initial** : `q` reste à 0 tant que `rst = '0'` (0 à 40 ns).
+- **Comptage** : au front de 50 ns, `q` passe à 1, puis augmente de 1 à chaque front montant (toutes les 20 ns) jusqu'à 9 à 210 ns.
+- **Passage de 9 à 0** : au front suivant (230 ns), `q` revient à 0 au lieu de passer à 10. Le cycle se répète : 9 à 410 ns, 0 à 430 ns. Un cycle complet dure bien 10 × 20 ns = 200 ns, et la valeur ne dépasse jamais 9.
+- **Reset en cours de comptage** : à 540 ns, `rst` passe à 0 alors que `q` vaut 5 (atteint à 530 ns, d'où la valeur très brève visible juste avant le 0). `q` tombe à 0 immédiatement, entre deux fronts : le reset est asynchrone.
+- **Reprise** : `rst` revient à 1 à 600 ns, et le comptage repart à 1 au front de 610 ns, puis 2, 3…
+
+Le compteur parcourt bien les valeurs 0 à 9 en boucle, et le reset le remet à 0 à tout moment. Le comportement est **conforme** à l'énoncé.
 
 ## Test sur la carte DE10-Nano
 
