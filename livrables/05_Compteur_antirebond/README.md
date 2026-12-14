@@ -55,6 +55,15 @@ Compteur 4 bits (0 à 15, puis retour à 0), incrémenté uniquement quand `go_c
 
 ## Simulation (ModelSim)
 
+### Temps réduits pour la simulation
+
+| Paramètre | Valeur réelle (carte) | Durée réelle | Valeur en simulation | Durée simulée |
+|---|---|---|---|---|
+| `duree` (temps d'appui minimum) | 1 000 000 cycles | 20 ms | **5 cycles** | **100 ns** |
+
+En simulation, un appui est donc **valide s'il dure au moins 100 ns environ** (au lieu de 20 ms), et les « rebonds » du testbench sont des impulsions de 20 à 60 ns (au lieu de quelques millisecondes ou microsecondes en réalité). L'horloge reste à 20 ns (50 MHz), comme sur la carte. Simuler les durées réelles imposerait des millions de cycles d'horloge : la simulation serait très longue et le chronogramme illisible, car on ne distinguerait plus les fronts d'horloge. Comme la durée est un paramètre générique, le testbench lui donne une petite valeur avec `GENERIC MAP`. Le code synthétisé pour la carte, lui, garde la valeur par défaut, et le comportement reste identique : seule l'échelle de temps change.
+
+
 Le testbench suit la structure du `TB_TimerLed` : `COMPONENT` instancié (`i1`) avec **`GENERIC MAP (duree => 5)`**, `clk_process`, `rst_process` et `go_process`. Avec `duree = 5`, un appui doit durer environ **100 ns** pour être compté (au lieu de 20 ms). Comme sur la carte, `go` est **actif à '0'**.
 
 ### Chronologie attendue (`clk_period = 20 ns`, fronts montants à 10, 30, 50… ns)

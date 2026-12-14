@@ -38,6 +38,15 @@ Le paramètre générique `max` permet au testbench d'utiliser un diviseur rédu
 
 ## Simulation (ModelSim)
 
+### Temps réduits pour la simulation
+
+| Paramètre | Valeur réelle (carte) | Durée réelle | Valeur en simulation | Durée simulée |
+|---|---|---|---|---|
+| `max` (temps de comptage) | 50 000 000 cycles | 1 s | **5 cycles** | **100 ns** |
+
+L'horloge reste à 20 ns (50 MHz), comme sur la carte. En simulation, le compteur avance donc toutes les 100 ns au lieu de toutes les secondes, et un tour complet de 0 à 9 dure 1 µs au lieu de 10 s. Simuler les durées réelles imposerait des millions de cycles d'horloge : la simulation serait très longue et le chronogramme illisible, car on ne distinguerait plus les fronts d'horloge. Comme la durée est un paramètre générique, le testbench lui donne une petite valeur avec `GENERIC MAP`. Le code synthétisé pour la carte, lui, garde la valeur par défaut, et le comportement reste identique : seule l'échelle de temps change.
+
+
 Le testbench reprend la structure du `TB_TimerLed` fourni : le compteur est déclaré comme `COMPONENT` (avec son générique `max`) et instancié (`i1`) avec **`GENERIC MAP (max => 5)`**, un process `clk_process` génère l'horloge en boucle et un process `rst_process` pilote le reset. La validation se fait visuellement sur le chronogramme.
 
 Avec `max = 5`, `q` avance de 1 toutes les 5 × 20 ns = **100 ns** (au lieu de 1 s sur la carte).

@@ -73,6 +73,15 @@ Correction : dans *Assignments > Device*, sélection du device **5CSEBA6U23I7**,
 
 ## Simulation (ModelSim)
 
+### Temps réduits pour la simulation
+
+| Paramètre | Valeur réelle (carte) | Durée réelle | Valeur en simulation | Durée simulée |
+|---|---|---|---|---|
+| `max` (demi-période de la LED) | 25 000 000 cycles | 0,5 s | **5 cycles** | **100 ns** |
+
+L'horloge reste à 20 ns (50 MHz), comme sur la carte. Simuler les durées réelles imposerait des millions de cycles d'horloge : la simulation serait très longue et le chronogramme illisible, car on ne distinguerait plus les fronts d'horloge. Comme la durée est un paramètre générique, le testbench lui donne une petite valeur avec `GENERIC MAP`. Le code synthétisé pour la carte, lui, garde la valeur par défaut, et le comportement reste identique : seule l'échelle de temps change.
+
+
 Simuler 25 000 000 cycles serait inutilement long : le testbench surcharge le générique avec **`max = 5`**. La demi-période attendue de la LED est alors 5 × 20 ns = **100 ns**.
 
 Scénario du testbench (`T_CLK = 20 ns`) :

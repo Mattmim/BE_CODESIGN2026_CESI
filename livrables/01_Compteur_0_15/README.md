@@ -27,6 +27,11 @@ Le compteur parcourt donc 16 valeurs (0 à 15) : un cycle complet dure 16 × 20 
 
 ## Simulation (ModelSim)
 
+### Temps de simulation
+
+Aucune durée n'a été réduite pour cet exercice : l'horloge simulée a une période de **20 ns**, soit les 50 MHz réels de la carte, et le circuit réagit directement à chaque front d'horloge. Les instants du chronogramme correspondent donc exactement au fonctionnement réel.
+
+
 ### Scénario du testbench (`T_CLK = 20 ns`, fronts montants à 10, 30, 50… ns)
 
 Le reset est relâché à 45 ns, entre deux fronts, pour que le premier comptage tombe sans ambiguïté sur le front de 50 ns.

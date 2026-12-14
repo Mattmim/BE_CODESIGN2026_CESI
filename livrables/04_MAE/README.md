@@ -55,6 +55,11 @@ Le `when others => es <= etat1;` du process `evolution` ramène la machine dans 
 
 ## Simulation (ModelSim)
 
+### Temps de simulation
+
+Aucune durée n'a été réduite pour cet exercice : l'horloge simulée a une période de **20 ns**, soit les 50 MHz réels de la carte, et le circuit réagit directement à chaque front d'horloge. Les instants du chronogramme correspondent donc exactement au fonctionnement réel.
+
+
 Le testbench suit la structure du `TB_TimerLed` : `COMPONENT` instancié (`i1`), `clk_process`, `rst_process` pour le reset, et `stim_process` pour `in1` et `in2`. Les entrées changent sur les fronts **descendants** de l'horloge (multiples de 20 ns), pour que leur prise en compte au front montant suivant soit sans ambiguïté.
 
 ### Chronologie attendue (`clk_period = 20 ns`, fronts montants à 10, 30, 50… ns)

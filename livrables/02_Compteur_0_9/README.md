@@ -20,6 +20,11 @@ Un cycle complet dure maintenant 10 × 20 ns = 200 ns à 50 MHz.
 
 ## Simulation (ModelSim)
 
+### Temps de simulation
+
+Aucune durée n'a été réduite pour cet exercice : l'horloge simulée a une période de **20 ns**, soit les 50 MHz réels de la carte, et le circuit réagit directement à chaque front d'horloge. Les instants du chronogramme correspondent donc exactement au fonctionnement réel.
+
+
 Le testbench reprend la structure du `TB_TimerLed` fourni : le compteur est déclaré comme `COMPONENT` et instancié (`i1`), un process `clk_process` génère l'horloge en boucle, et un process `rst_process` pilote le reset. Il n'y a pas de vérification automatique : la validation se fait visuellement sur le chronogramme.
 
 ### Scénario (`clk_period = 20 ns`, fronts montants à 10, 30, 50… ns)

@@ -17,3 +17,16 @@ Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), 
 | 4. Machine à états `ex_mae` | [`04_MAE`](04_MAE/) | Simulé ; test sur carte à faire |
 | 5. Compteur incrémenté par bouton avec anti-rebond 20 ms | [`05_Compteur_antirebond`](05_Compteur_antirebond/) | Code et testbench écrits ; simulation et test carte à faire |
 | 6. SOPC Nios II `sopc_compteur` + programme C | | À faire |
+
+## Temps utilisés en simulation
+
+Pour les besoins de la simulation, les durées longues sont réduites par un paramètre générique : sinon il faudrait simuler des millions de cycles d'horloge. Le code programmé sur la carte garde les valeurs réelles. L'horloge simulée est toujours de 20 ns (50 MHz), comme sur la carte.
+
+| Exercice | Paramètre | Valeur réelle (carte) | Valeur en simulation |
+|---|---|---|---|
+| TimerLed (`BE_Start`) | `max` : demi-période de la LED | 25 000 000 cycles = 0,5 s | 5 cycles = 100 ns |
+| 1. Compteur 0 à 15 | aucun | 20 ns par pas | identique (pas de réduction) |
+| 2. Compteur 0 à 9 | aucun | 20 ns par pas | identique (pas de réduction) |
+| 3. Compteur 0 à 9 à 1 s | `max` : temps de comptage | 50 000 000 cycles = 1 s | 5 cycles = 100 ns |
+| 4. MAE `ex_mae` | aucun | transitions sur les fronts de 20 ns | identique (pas de réduction) |
+| 5. Anti-rebond | `duree` : temps d'appui minimum | 1 000 000 cycles = 20 ms | 5 cycles = 100 ns (appui valide en simulation) |
