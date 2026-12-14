@@ -16,6 +16,7 @@ ARCHITECTURE ex_mae_arch OF TB_ex_mae IS
 					SIGNAL in1  : STD_LOGIC;
 					SIGNAL in2  : STD_LOGIC;
 					SIGNAL out1 : STD_LOGIC;
+					SIGNAL etat : INTEGER RANGE 1 TO 2;
 
 COMPONENT ex_mae
 	PORT (
@@ -23,7 +24,8 @@ COMPONENT ex_mae
 				rst  : IN  STD_LOGIC;
 				in1  : IN  STD_LOGIC;
 				in2  : IN  STD_LOGIC;
-				out1 : OUT STD_LOGIC
+				out1 : OUT STD_LOGIC;
+				etat : OUT INTEGER RANGE 1 TO 2
 	);
 END COMPONENT;
 
@@ -34,7 +36,8 @@ clk  => clk,
 rst  => rst,
 in1  => in1,
 in2  => in2,
-out1 => out1
+out1 => out1,
+etat => etat
 );
 
 -- Génération de l'horloge (fronts montants à 10, 30, 50... ns)
