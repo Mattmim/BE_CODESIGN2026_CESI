@@ -4,7 +4,7 @@
 
 Un SOPC (*System On Programmable Chip*) est un microcontrôleur construit dans le FPGA : un processeur *softcore* **Nios II** (processeur 32 bits d'Intel décrit en HDL), de la mémoire et des périphériques, assemblés avec **Platform Designer** (anciennement Qsys / SOPC Builder). On développe d'abord le **matériel** (Quartus + Platform Designer), puis le **logiciel** (programme C dans Nios II Software Build Tools for Eclipse).
 
-*État : matériel et logiciel préparés (top-level, broches, programme C). Il reste à créer le système dans Platform Designer, compiler, et faire le test sur carte (section [Test sur carte](#test-sur-carte) à compléter).*
+*État : système `mon_sopc` créé dans Platform Designer (carte des adresses relevée) ; top-level, broches et programme C prêts. Il reste à compiler dans Quartus et à faire le test sur carte (section [Test sur carte](#test-sur-carte) à compléter).*
 
 ## Fichiers
 
@@ -15,7 +15,8 @@ Un SOPC (*System On Programmable Chip*) est un microcontrôleur construit dans l
 | [`src/sopc_compteur.sdc`](src/sopc_compteur.sdc) | Contrainte d'horloge 50 MHz pour le Timing Analyzer (facultatif) |
 | [`soft/test_compteur/compteur.c`](soft/test_compteur/compteur.c) | Programme C du Nios II (projet `test_compteur`, modèle *Hello World Small*) |
 | [`schemas/schema_sopc_compteur.png`](schemas/schema_sopc_compteur.png) | Schéma bloc du SOPC avec les noms réels des ports (aussi en `.svg`) |
-| `captures/` | Captures Platform Designer, rapport de compilation, console Nios II, photo de la carte *(à ajouter)* |
+| [`captures/platform_designer_address_map.png`](captures/platform_designer_address_map.png) | Carte des adresses du système `mon_sopc` (Platform Designer, onglet *Address Map*) |
+| `captures/` | Rapport de compilation, console Nios II, photo de la carte *(à ajouter)* |
 
 ## Schéma du SOPC
 
@@ -82,16 +83,24 @@ Par défaut, Platform Designer propose `boutons_external_connection` : il faut r
 3. La fenêtre *System Messages* doit indiquer **0 erreur**. Avant l'étape 1, elle signale *exception slave is not specified* : c'est normal.
 4. File > Save, puis **Generate HDL…** : *Synthesis* en **VHDL**, cocher *Create block symbol file (.bsf)*, *Simulation* à *None*, puis *Generate*.
 
-Adresses attribuées (onglet *Address Map*, ou fichier `system.h` du BSP), à relever pour le rapport :
+Adresses attribuées par *Assign Base Addresses* (onglet *Address Map*) :
 
-| Composant | Interface | Adresse de base | Adresse de fin |
-|---|---|---|---|
-| `onchip_ram` | `s1` | *à compléter* | *à compléter* |
-| `boutons` | `s1` | *à compléter* | *à compléter* |
-| `leds` | `s1` | *à compléter* | *à compléter* |
-| `jtag_uart` | `avalon_jtag_slave` | *à compléter* | *à compléter* |
-| `sysid` | `control_slave` | *à compléter* | *à compléter* |
-| `cpu` | `debug_mem_slave` | *à compléter* | *à compléter* |
+![Address Map de mon_sopc dans Platform Designer](captures/platform_designer_address_map.png)
+
+| Composant | Interface | Adresse de base | Adresse de fin | Taille |
+|---|---|---|---|---|
+| `onchip_ram` | `s1` | 0x0000 8000 | 0x0000 CFFF | 0x5000 = 20 480 octets (20 ko) |
+| `cpu` | `debug_mem_slave` | 0x0001 0800 | 0x0001 0FFF | 2 ko (module de debug JTAG) |
+| `leds` | `s1` | 0x0001 1000 | 0x0001 100F | 16 octets (4 registres de 32 bits) |
+| `boutons` | `s1` | 0x0001 1010 | 0x0001 101F | 16 octets (4 registres de 32 bits) |
+| `sysid` | `control_slave` | 0x0001 1020 | 0x0001 1027 | 8 octets |
+| `jtag_uart` | `avalon_jtag_slave` | 0x0001 1028 | 0x0001 102F | 8 octets |
+
+Lecture de la carte des adresses :
+
+- La RAM et le module de debug sont vus par les **deux maîtres** du processeur (`instruction_master` pour lire le programme, `data_master` pour les données). Les périphériques ne sont vus que par `data_master`.
+- La RAM de 20 ko commence à **0x8000** et non à 0 : Platform Designer aligne chaque composant sur une adresse multiple de sa taille arrondie à la puissance de 2 supérieure (32 ko = 0x8000). Le *reset vector* est donc en 0x0000 8000 et l'*exception vector* en 0x0000 8020.
+- Ces adresses se retrouvent dans `system.h` du BSP (`LEDS_BASE` = 0x11000, `BOUTONS_BASE` = 0x11010) : c'est pour cela que le programme C utilise les noms et pas les valeurs.
 
 ### 1.5 Retour dans Quartus : `.qip`, top-level, broches, compilation
 
