@@ -7,9 +7,16 @@ Diviseur de fréquence qui fait clignoter une LED de la DE10-Nano à 1 Hz à par
 | Fichier | Rôle |
 |---|---|
 | [`src/BE_Start.vhd`](src/BE_Start.vhd) | Description VHDL synthétisable (entité `BE_Start`, ex-`TimerLed`) |
+| [`schemas/schema_BE_Start.png`](schemas/schema_BE_Start.png) | Schéma bloc de l'entité (aussi en `.svg`) |
 | [`tb/TB_BE_Start.vhd`](tb/TB_BE_Start.vhd) | Testbench ModelSim |
 | [`captures/sim_vue_globale.png`](captures/sim_vue_globale.png) | Chronogramme complet de la simulation |
 | [`captures/sim_mesures_curseurs.png`](captures/sim_mesures_curseurs.png) | Chronogramme zoomé avec les mesures par curseurs |
+
+## Schéma de l'entité
+
+Schéma bloc de l'entité `BE_Start`, sur le modèle du schéma `ex_mae` donné au tableau : entrées à gauche, sorties à droite, horloge `clk` dessinée comme une source. Les annotations grises indiquent le branchement sur la DE10-Nano.
+
+![Schéma bloc de BE_Start](schemas/schema_BE_Start.png)
 
 ## Description
 

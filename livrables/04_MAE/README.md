@@ -7,9 +7,17 @@
 | Fichier | Rôle |
 |---|---|
 | [`src/ex_mae.vhd`](src/ex_mae.vhd) | Machine à états (entité `ex_mae`, 3 process) |
+| [`schemas/schema_ex_mae.png`](schemas/schema_ex_mae.png) | Schéma bloc de l'entité (aussi en `.svg`) |
+| [`schemas/photo_tableau_ex_mae.jpg`](schemas/photo_tableau_ex_mae.jpg) | Photo du schéma donné au tableau |
 | [`tb/TB_ex_mae.vhd`](tb/TB_ex_mae.vhd) | Testbench ModelSim (style `TB_TimerLed`, validation visuelle) |
 | [`captures/sim_0_700ns.png`](captures/sim_0_700ns.png) | Chronogramme ModelSim de 0 à 700 ns environ |
 | `captures/` | Test sur carte *(à ajouter)* |
+
+## Schéma de l'entité
+
+Schéma bloc de l'entité `ex_mae`, redessiné à partir de la photo du schéma donné au tableau ([`schemas/photo_tableau_ex_mae.jpg`](schemas/photo_tableau_ex_mae.jpg)), avec les mêmes ports dans le même ordre : `rst`, `clk`, `in1`, `in2` en entrée et `out1` en sortie. L'horloge `clk` est dessinée comme une source, et les annotations grises indiquent le branchement sur la DE10-Nano. Ce schéma sert de modèle aux schémas des autres exercices.
+
+![Schéma bloc de ex_mae](schemas/schema_ex_mae.png)
 
 ## Spécification (schéma du sujet)
 
