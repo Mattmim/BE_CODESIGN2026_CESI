@@ -106,7 +106,7 @@ Lecture de la carte des adresses :
 
 1. **Ajouter le système au projet** : Project > Add/Remove Files in Project > `mon_sopc/synthesis/mon_sopc.qip`.
 2. **Top-level**, au choix (pas les deux, les deux fichiers définissent la même entité `sopc_compteur`) :
-   - **Version VHDL (fichier fourni)** : ajouter [`src/sopc_compteur.vhd`](src/sopc_compteur.vhd) au projet, puis Project > Set as Top-Level Entity. Il déclare le composant `mon_sopc` (copie de `mon_sopc/mon_sopc_inst.vhd`) et l'instancie sous le nom `u0`.
+   - **Version VHDL (fichier fourni)** : ajouter [`src/sopc_compteur.vhd`](src/sopc_compteur.vhd) au projet, puis Project > Set as Top-Level Entity. Il n'y a rien d'autre à faire : le fichier contient déjà la déclaration du composant `mon_sopc` (recopiée du modèle `mon_sopc/mon_sopc_inst.vhd` généré par Platform Designer) et son instanciation, nommée `u0` dans le code (`u0 : mon_sopc port map (...)`). Après Processing > Start > Start Analysis & Elaboration, l'onglet *Hierarchy* du Project Navigator montre `sopc_compteur`, puis en dessous `mon_sopc:u0` avec ses composants (`cpu`, `onchip_ram`, `boutons`, `leds`…).
    - **Version schéma (méthode du sujet)** : File > New > Block Diagram/Schematic File, enregistrer en `sopc_compteur.bdf`. Double-clic dans la feuille > Project > `mon_sopc`. Ajouter une broche d'entrée `clk`, une broche d'entrée `boutons[1..0]`, une broche de sortie `leds[7..0]` (fils de bus épais pour les vecteurs) et un symbole `vcc` sur `reset_reset_n`.
 3. **Broches** : Tools > Tcl Scripts > [`src/sopc_compteur_pins.tcl`](src/sopc_compteur_pins.tcl) > Run, ou à la main dans le Pin Planner :
 
