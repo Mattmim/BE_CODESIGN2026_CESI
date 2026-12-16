@@ -79,7 +79,7 @@ Par défaut, Platform Designer propose `boutons_external_connection` : il faut r
 
 1. Double-clic sur `cpu`, onglet *Vectors* : **Reset vector memory = `onchip_ram.s1`** et **Exception vector memory = `onchip_ram.s1`** (décalages proposés : 0x0 et 0x20). La RAM n'apparaît dans la liste qu'une fois reliée à `instruction_master`.
 2. System > **Assign Base Addresses** : Platform Designer place chaque composant dans l'espace d'adressage du processeur. Ne pas utiliser ensuite *Assign Interrupt Numbers*, qui renumérote les IRQ (le JTAG UART doit rester sur la 16).
-3. La fenêtre *System Messages* doit indiquer **0 erreur**.
+3. La fenêtre *System Messages* doit indiquer **0 erreur**. Avant l'étape 1, elle signale *exception slave is not specified* : c'est normal.
 4. File > Save, puis **Generate HDL…** : *Synthesis* en **VHDL**, cocher *Create block symbol file (.bsf)*, *Simulation* à *None*, puis *Generate*.
 
 Adresses attribuées (onglet *Address Map*, ou fichier `system.h` du BSP), à relever pour le rapport :
@@ -220,6 +220,7 @@ Comportement attendu après *Run As* :
 
 | Symptôme | Cause et solution |
 |---|---|
+| *System Messages* : `mon_sopc.cpu -> exception slave is not specified` (ou *reset slave*) | Erreur normale tant que les vecteurs ne sont pas réglés : double-clic sur `cpu` > onglet *Vectors* > *Reset vector memory* et *Exception vector memory* = `onchip_ram.s1` (1.4, étape 1). Si `onchip_ram.s1` n'est pas proposé, relier d'abord `cpu.instruction_master` et `cpu.data_master` à `onchip_ram.s1`. |
 | `BOUTONS_BASE` ou `LEDS_BASE` non déclaré à la compilation C | Les PIO ne s'appellent pas `boutons` et `leds` dans Platform Designer. Les renommer, regénérer, puis clic droit sur `test_compteur_bsp` > Nios II > Generate BSP. |
 | Erreur sur `boutons_export` ou `leds_export` à la compilation Quartus | Nom d'export différent (par exemple `boutons_external_connection_export`) : renommer l'export (1.3) ou adapter le `port map` de `sopc_compteur.vhd`. |
 | `mon_sopc` introuvable dans Quartus | Le `.qip` n'est pas dans le projet (1.5, étape 1). |
