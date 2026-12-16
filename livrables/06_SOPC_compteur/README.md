@@ -132,7 +132,7 @@ Résultats de compilation (Compilation Report > Fitter > Resource Usage Summary,
 | Bits de mémoire bloc | 175 104 / 5 662 720 (3 %) | voir le calcul ci-dessous |
 | Blocs M10K | 37 / 553 (7 %) | soit 378 880 bits réservés (37 × 10 240) |
 | Blocs DSP, PLL | 0 | le Nios II/e n'a pas de multiplieur matériel |
-| Fmax de `clk` (Timing Analyzer) | *à compléter* | doit dépasser 50 MHz |
+| Fmax de `clk` (Timing Analyzer, *Slow 1100mV 100C Model*) | *à compléter* | doit dépasser 50 MHz ; modèle à 100 °C car le 5CSEBA6U23**I**7 est en gamme industrielle (-40 °C à 100 °C) |
 
 Les 175 104 bits de mémoire se décomposent exactement ainsi (calcul fait à partir des tailles des composants) :
 
