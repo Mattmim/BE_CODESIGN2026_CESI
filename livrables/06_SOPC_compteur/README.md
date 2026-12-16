@@ -4,7 +4,7 @@
 
 Un SOPC (*System On Programmable Chip*) est un microcontrôleur construit dans le FPGA : un processeur *softcore* **Nios II** (processeur 32 bits d'Intel décrit en HDL), de la mémoire et des périphériques, assemblés avec **Platform Designer** (anciennement Qsys / SOPC Builder). On développe d'abord le **matériel** (Quartus + Platform Designer), puis le **logiciel** (programme C dans Nios II Software Build Tools for Eclipse).
 
-*État : système `mon_sopc` créé dans Platform Designer (carte des adresses relevée) ; top-level, broches et programme C prêts. Il reste à compiler dans Quartus et à faire le test sur carte (section [Test sur carte](#test-sur-carte) à compléter).*
+*État : système `mon_sopc` créé dans Platform Designer, projet compilé (`sopc_computer.sof`, ressources relevées). Il reste le logiciel Nios II et le test sur carte (section [Test sur carte](#test-sur-carte) à compléter).*
 
 ## Fichiers
 
@@ -122,14 +122,29 @@ Lecture de la carte des adresses :
 4. *(Facultatif)* ajouter [`src/sopc_compteur.sdc`](src/sopc_compteur.sdc) au projet : il déclare l'horloge de 50 MHz pour le Timing Analyzer.
 5. Processing > Start Compilation : on obtient `output_files/sopc_compteur.sof`.
 
-Résultats de compilation à relever (Compilation Report > Fitter > Resource Usage Summary) :
+Résultats de compilation (Compilation Report > Fitter > Resource Usage Summary, projet compilé le 16/12/2026) :
 
 | Ressource | Utilisé | Remarque |
 |---|---|---|
-| ALM (logique) | *à compléter* | |
-| Bits de mémoire bloc | *à compléter* | la RAM de 20 ko représente déjà 20 480 × 8 = 163 840 bits |
-| Blocs M10K | *à compléter* | au moins 16 blocs pour la RAM (163 840 / 10 240) |
+| ALM (logique) | 714 / 41 910 (2 %) | le Nios II/e et ses périphériques sont très petits |
+| Registres | 976 | |
+| Broches d'E/S | 11 / 314 (4 %) | `clk` + 2 boutons + 8 LEDs |
+| Bits de mémoire bloc | 175 104 / 5 662 720 (3 %) | voir le calcul ci-dessous |
+| Blocs M10K | 37 / 553 (7 %) | soit 378 880 bits réservés (37 × 10 240) |
+| Blocs DSP, PLL | 0 | le Nios II/e n'a pas de multiplieur matériel |
 | Fmax de `clk` (Timing Analyzer) | *à compléter* | doit dépasser 50 MHz |
+
+Les 175 104 bits de mémoire se décomposent exactement ainsi (calcul fait à partir des tailles des composants) :
+
+| Mémoire | Bits |
+|---|---|
+| RAM on-chip `onchip_ram` : 20 480 octets × 8 | 163 840 |
+| RAM du module de debug du `cpu` (*debug_mem_slave*, 256 mots de 32 bits) | 8 192 |
+| Banc de registres du Nios II : 32 registres × 32 bits, en 2 copies pour lire 2 registres à la fois | 2 048 |
+| FIFO d'émission et de réception du `jtag_uart` : 2 × 64 octets × 8 | 1 024 |
+| **Total** | **175 104** |
+
+Quartus réserve pourtant 37 blocs M10K (378 880 bits), car un bloc ne peut servir qu'à une seule mémoire : chaque petite mémoire occupe un bloc entier. Le total tombe juste si la RAM de 20 ko utilise 32 blocs, chacun en mode 8K × 1 bit (un bit de chaque mot de 32 bits, 5 120 cases utilisées sur 8 192). Les 5 autres blocs servent aux mémoires du debug, du banc de registres et du JTAG UART. Cette répartition est déduite du calcul : elle se vérifie dans le Fitter, rubrique *RAM Summary*.
 
 ### 1.6 Programmation du FPGA
 
