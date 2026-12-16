@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="524" viewBox="0 0 1280 524" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="524" fill="#fff"/>
+  <text x="640.0" y="38" font-size="22" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">Exercice 3 : compteur synchrone de 0 à 9 cadencé à 1 s</text>
+  <rect x="400" y="140" width="560" height="290" rx="0" fill="#fff" stroke="#222" stroke-width="2.8"/>
+  <text x="406" y="126" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#222" font-family="'DejaVu Sans Mono', 'Courier New', monospace">compteur_0_9_1s</text>
+  <text x="416" y="168" font-size="15" text-anchor="start" font-weight="bold" font-style="normal" fill="#b9770e" font-family="'DejaVu Sans Mono', 'Courier New', monospace">generic max = 50 000 000 (1 s)</text>
+  <line x1="215" y1="215" x2="400" y2="215" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="206" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">rst</text>
+  <text x="219" y="236" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">KEY0 · actif bas</text>
+  <circle cx="125" cy="135" r="30" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <circle cx="125" cy="135" r="35" fill="none" stroke="#222" stroke-width="1.2" opacity="0.5"/>
+  <text x="125" y="142" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">clk</text>
+  <text x="125" y="91" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">FPGA_CLK1_50 · 50 MHz</text>
+  <path d="M 125,165 L 125,287 L 400,287" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <path d="M 400,278 L 414,287 L 400,296" fill="none" stroke="#222" stroke-width="2"/>
+  <rect x="450" y="245" width="175" height="100" rx="8" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2"/>
+  <text x="537.5" y="279.0" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff">Diviseur</text>
+  <text x="537.5" y="301.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff">compte jusqu'à max</text>
+  <text x="537.5" y="323.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff">cpt_div</text>
+  <rect x="745" y="245" width="175" height="100" rx="8" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2"/>
+  <text x="832.5" y="279.0" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff">Compteur 0-9</text>
+  <text x="832.5" y="301.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff">avance si en = 1</text>
+  <text x="832.5" y="323.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff">cpt</text>
+  <line x1="625" y1="295.0" x2="745" y2="295.0" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="685" y="285.0" font-size="17" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">en</text>
+  <text x="685" y="317.0" font-size="13" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">1 cycle / s</text>
+  <line x1="920" y1="295.0" x2="960" y2="295.0" stroke="#222" stroke-width="2.2"/>
+  <line x1="960" y1="295.0" x2="1080" y2="295.0" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="1090" y="302.0" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">q[3..0]</text>
+  <text x="1090" y="324.0" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">LED3..LED0</text>
+  <line x1="1013.0" y1="305.0" x2="1027.0" y2="285.0" stroke="#222" stroke-width="2"/>
+  <text x="1029.0" y="285.0" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">4</text>
+  <text x="680.0" y="412" font-size="13" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">clk et rst sont reliés aux deux blocs (une seule horloge, pas d'horloge dérivée)</text>
+  <text x="640.0" y="506" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">En gris : branchement sur la carte DE10-Nano (Cyclone V 5CSEBA6U23I7).</text>
+</svg>

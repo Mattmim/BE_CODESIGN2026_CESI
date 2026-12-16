@@ -1,6 +1,6 @@
 # Livrables du TP VHDL Codesign 2026
 
-Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), les captures (`captures/`) et un `README.md` qui sert de base au rapport.
+Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), les schémas (`schemas/`), les captures (`captures/`) et un `README.md` qui sert de base au rapport.
 
 **Environnement** : Quartus Prime 18.1, ModelSim, Nios II SBT.
 **Carte** : Terasic DE10-Nano, FPGA Cyclone V SE 5CSEBA6U23I7, horloge 50 MHz (FPGA_CLK1_50), 8 LEDs, 2 boutons KEY, 4 interrupteurs.
@@ -16,7 +16,23 @@ Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), 
 | 3. Compteur 0 à 9 cadencé à 1 s | [`03_Compteur_0_9_1s`](03_Compteur_0_9_1s/) | Simulé ; test sur carte à faire |
 | 4. Machine à états `ex_mae` | [`04_MAE`](04_MAE/) | Simulé ; test sur carte à faire |
 | 5. Compteur incrémenté par bouton avec anti-rebond 20 ms | [`05_Compteur_antirebond`](05_Compteur_antirebond/) | Code et testbench écrits ; simulation et test carte à faire |
-| 6. SOPC Nios II `sopc_compteur` + programme C | | À faire |
+| 6. SOPC Nios II `sopc_compteur` + programme C | [`06_SOPC_compteur`](06_SOPC_compteur/) | À faire (schéma prévisionnel seulement) |
+
+## Schémas des exercices
+
+Chaque exercice a son schéma bloc, sur le modèle du schéma `ex_mae` donné au tableau (photo dans [`04_MAE/schemas/`](04_MAE/schemas/photo_tableau_ex_mae.jpg)) : nom de l'entité au-dessus du bloc, entrées à gauche, sorties à droite, horloge `clk` dessinée comme une source, branchement sur la DE10-Nano en gris. Pour les exercices 3, 5 et 6, l'intérieur du bloc montre les sous-blocs. Chaque schéma existe en PNG et en SVG.
+
+| Exercice | Schéma |
+|---|---|
+| TimerLed (`BE_Start`) | [`schema_BE_Start.png`](00_TimerLed_BE_Start/schemas/schema_BE_Start.png) |
+| 1. Compteur 0 à 15 | [`schema_compteur_0_15.png`](01_Compteur_0_15/schemas/schema_compteur_0_15.png) |
+| 2. Compteur 0 à 9 | [`schema_compteur_0_9.png`](02_Compteur_0_9/schemas/schema_compteur_0_9.png) |
+| 3. Compteur 0 à 9 à 1 s | [`schema_compteur_0_9_1s.png`](03_Compteur_0_9_1s/schemas/schema_compteur_0_9_1s.png) |
+| 4. MAE `ex_mae` | [`schema_ex_mae.png`](04_MAE/schemas/schema_ex_mae.png) |
+| 5. Anti-rebond | [`schema_compteur_antirebond.png`](05_Compteur_antirebond/schemas/schema_compteur_antirebond.png) (et la MAE : [`mae_antirebond.png`](05_Compteur_antirebond/schemas/mae_antirebond.png)) |
+| 6. SOPC `sopc_compteur` | [`schema_sopc_compteur.png`](06_SOPC_compteur/schemas/schema_sopc_compteur.png) (prévisionnel) |
+
+Les schémas sont générés par [`outils/schemas/gen_schemas.py`](../outils/schemas/gen_schemas.py) (SVG), puis convertis en PNG par [`outils/schemas/render.js`](../outils/schemas/render.js).
 
 ## Temps utilisés en simulation
 

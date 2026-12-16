@@ -9,8 +9,15 @@
 | Fichier | Rôle |
 |---|---|
 | [`src/compteur_0_9.vhd`](src/compteur_0_9.vhd) | Compteur synchrone 0 à 9 (entité `compteur_0_9`) |
+| [`schemas/schema_compteur_0_9.png`](schemas/schema_compteur_0_9.png) | Schéma bloc de l'entité (aussi en `.svg`) |
 | [`tb/TB_compteur_0_9.vhd`](tb/TB_compteur_0_9.vhd) | Testbench ModelSim (style `TB_TimerLed`, validation visuelle) |
 | [`captures/sim_0_740ns.png`](captures/sim_0_740ns.png) | Chronogramme ModelSim de 0 à 740 ns environ |
+
+## Schéma de l'entité
+
+Schéma bloc de l'entité `compteur_0_9`, sur le modèle du schéma `ex_mae` donné au tableau : entrées à gauche, sorties à droite, horloge `clk` dessinée comme une source. Les annotations grises indiquent le branchement sur la DE10-Nano.
+
+![Schéma bloc de compteur_0_9](schemas/schema_compteur_0_9.png)
 
 ## Modification par rapport à l'exercice 1
 

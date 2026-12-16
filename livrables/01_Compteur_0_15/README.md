@@ -7,9 +7,16 @@
 | Fichier | Rôle |
 |---|---|
 | [`src/compteur_0_15.vhd`](src/compteur_0_15.vhd) | Compteur synchrone 4 bits (entité `compteur_0_15`) |
+| [`schemas/schema_compteur_0_15.png`](schemas/schema_compteur_0_15.png) | Schéma bloc de l'entité (aussi en `.svg`) |
 | [`tb/TB_compteur_0_15.vhd`](tb/TB_compteur_0_15.vhd) | Testbench ModelSim auto-vérifiant |
 | [`captures/sim_0_560ns.png`](captures/sim_0_560ns.png) | Chronogramme de 0 à 560 ns (démarrage, premier passage 15 → 0, reset) |
 | [`captures/sim_480_1000ns.png`](captures/sim_480_1000ns.png) | Chronogramme de 480 à 1000 ns (reset, reprise, second passage 15 → 0, fin) |
+
+## Schéma de l'entité
+
+Schéma bloc de l'entité `compteur_0_15`, sur le modèle du schéma `ex_mae` donné au tableau : entrées à gauche, sorties à droite, horloge `clk` dessinée comme une source. Les annotations grises indiquent le branchement sur la DE10-Nano.
+
+![Schéma bloc de compteur_0_15](schemas/schema_compteur_0_15.png)
 
 ## Description
 

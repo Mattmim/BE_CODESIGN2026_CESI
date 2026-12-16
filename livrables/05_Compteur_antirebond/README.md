@@ -7,12 +7,19 @@
 | Fichier | Rôle |
 |---|---|
 | [`src/compteur_antirebond.vhd`](src/compteur_antirebond.vhd) | Synchronisation du bouton, MAE, timer 20 ms et compteur 4 bits (entité `compteur_antirebond`) |
+| [`schemas/schema_compteur_antirebond.png`](schemas/schema_compteur_antirebond.png) | Schéma bloc de l'entité (aussi en `.svg`) |
 | [`tb/TB_compteur_antirebond.vhd`](tb/TB_compteur_antirebond.vhd) | Testbench ModelSim (style `TB_TimerLed`, timer réduit à 5 cycles, validation visuelle) |
 | [`tb/TB_compteur_antirebond_reel.vhd`](tb/TB_compteur_antirebond_reel.vhd) | Testbench ModelSim en **temps réel** (timer de 20 ms) : appui court, appui long, reset |
 | [`schemas/mae_antirebond.png`](schemas/mae_antirebond.png) | Diagramme de la machine à états (aussi en `.svg`) |
 | [`captures/sim_reduit_0_1040ns.png`](captures/sim_reduit_0_1040ns.png) | Chronogramme ModelSim (testbench en temps réduit), de 0 à 1040 ns environ |
 | [`captures/sim_reduit_0_1040ns_curseurs.png`](captures/sim_reduit_0_1040ns_curseurs.png) | Même capture, annotée avec les curseurs de validation |
 | `captures/` | Suite du chronogramme (3, 4, 5 et reset), capture en temps réel et test sur carte *(à ajouter)* |
+
+## Schéma de l'entité
+
+Schéma bloc de l'entité `compteur_antirebond`, sur le modèle du schéma `ex_mae` donné au tableau : entrées à gauche, sorties à droite, horloge `clk` dessinée comme une source. Les annotations grises indiquent le branchement sur la DE10-Nano. L'intérieur du bloc montre la synchronisation du bouton, la MAE, le timer 20 ms et le compteur 4 bits.
+
+![Schéma bloc de compteur_antirebond](schemas/schema_compteur_antirebond.png)
 
 ## Architecture (schéma du sujet)
 

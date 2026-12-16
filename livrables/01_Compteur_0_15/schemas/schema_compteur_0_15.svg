@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="442" viewBox="0 0 1100 442" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="442" fill="#fff"/>
+  <text x="550.0" y="38" font-size="22" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">Exercice 1 : compteur synchrone de 0 à 15</text>
+  <rect x="400" y="140" width="370" height="230" rx="0" fill="#fff" stroke="#222" stroke-width="2.8"/>
+  <text x="406" y="126" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#222" font-family="'DejaVu Sans Mono', 'Courier New', monospace">compteur_0_15</text>
+  <line x1="215" y1="195" x2="400" y2="195" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="186" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">rst</text>
+  <text x="219" y="216" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">KEY0 · actif bas</text>
+  <circle cx="125" cy="135" r="30" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <circle cx="125" cy="135" r="35" fill="none" stroke="#222" stroke-width="1.2" opacity="0.5"/>
+  <text x="125" y="142" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">clk</text>
+  <text x="125" y="91" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">FPGA_CLK1_50 · 50 MHz</text>
+  <path d="M 125,165 L 125,267 L 400,267" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <path d="M 400,258 L 414,267 L 400,276" fill="none" stroke="#222" stroke-width="2"/>
+  <line x1="770" y1="255.0" x2="895" y2="255.0" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="905" y="262.0" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">q[3..0]</text>
+  <text x="905" y="284.0" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">LED3..LED0</text>
+  <line x1="825.5" y1="265.0" x2="839.5" y2="245.0" stroke="#222" stroke-width="2"/>
+  <text x="841.5" y="245.0" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">4</text>
+  <text x="585.0" y="235.0" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#1f5fa8">Compteur 4 bits</text>
+  <text x="585.0" y="261.0" font-size="16" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">0, 1, 2 … 15, 0 …</text>
+  <text x="585.0" y="287.0" font-size="16" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">+1 à chaque front de clk</text>
+  <text x="550.0" y="424" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">En gris : branchement sur la carte DE10-Nano (Cyclone V 5CSEBA6U23I7).</text>
+</svg>
