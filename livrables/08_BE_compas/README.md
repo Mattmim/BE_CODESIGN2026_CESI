@@ -20,7 +20,7 @@
 | `config` | 0 / +0 | b2 = `start_stop`, b1 = `continu`, b0 = `raz_n` |
 | `compas` | 1 / +4 | b9 = `data_valid`, b8..b0 = `data_compas` |
 
-*État : VHDL, testbenchs (simulés avec GHDL, y compris la chaîne PWM → mesure avec le signal de la datasheet), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous). Reste à faire : simulation ModelSim, génération et compilation, test sur carte (tableaux à compléter).*
+*État : VHDL, testbenchs (simulés avec GHDL, y compris la chaîne PWM → mesure avec le signal de la datasheet), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous), système généré et projet compilé (ressources dans la partie Quartus). Reste à faire : BSP et test sur carte, simulation ModelSim (tableaux à compléter).*
 
 ## Fichiers
 
@@ -246,6 +246,19 @@ Address Map relevé (17/12) :
    Les 8 LEDs reviennent au PIO `leds` (LED7 n'est plus reliée à la PWM) : le programme y affiche la rose des vents.
 3. Compiler, relever les ressources (comparer avec la partie 3), programmer le `.sof`.
 
+Compilation réussie le 17/12 à 14:12 (top-level `sopc_be`, Quartus 18.1 Lite, `output_files/sopc_computer.sof`) :
+
+| Ressource | Exercice 6 | BE (exo 6 + `avalon_pwm_0` + `avalon_compas_0`) |
+|---|---|---|
+| Logique (ALM) | 714 | **896** / 41 910 (2 %) |
+| Registres | 976 | **1243** |
+| Broches | 11 | **15** / 314 (5 %) : + `sw0`, `compas_pwm`, `gpio_pwm`, `gpio_1s` |
+| Mémoire | 175 104 bits, 37 M10K | 175 104 bits, 37 M10K (inchangé : RAM du Nios II) |
+| DSP, PLL | 0 | 0 |
+| Timing `clk` (*Slow 1100mV 100C*, setup) | Fmax 110,53 MHz | marge de **10,77 ns** sur 20 ns (≈ 108 MHz), aucune violation (TNS = 0) |
+
+Les deux composants ajoutent environ 180 ALM et 270 registres : 99 bascules pour `avalon_pwm` (partie 3), et pour `avalon_compas` les compteurs `cpt_1s` (26 bits), `prediv` (13 bits) et `nb_pas` (9 bits), le cap (9 bits), `config` (3 bits), les bascules de synchronisation et la machine à états.
+
 ### Liaison boussole simulée → entrée cap
 
 | SW0 | Liaison | À brancher |
@@ -331,5 +344,6 @@ Les deux programmes ont été vérifiés sur PC (gcc) avec un modèle en C du ma
 | Quartus : `compas_in_pwm` n'existe pas dans `u0` (erreur 12002) | Export du conduit non renommé en `compas`, ou *Signal Types* différents : voir les noms réels dans `mon_sopc_inst.vhd`. |
 | Quartus : *Port "in_pwm" does not exist in macrofunction "avalon_compas_0"* + `compas_in_pwm` / `compas_out_1s` absents de `u0` (rencontré le 17/12) | Dans le conduit, la colonne **Name** a été changée en `in_pwm` (le port VHDL s'appelle `in_pwm_compas`) et les *Signal Types* sont restés `beginbursttransfer` / `writeresponsevalid_n` : `mon_sopc_inst.vhd` montrait `compas_beginbursttransfer` et `compas_writeresponsevalid_n`. Correction : dans `avalon_compas_hw.tcl`, `add_interface_port conduit_end in_pwm_compas in_pwm Input 1` et `add_interface_port conduit_end out_1s out_1s Output 1` (ou la même chose dans le Component Editor : *Name* = nom VHDL, *Signal Type* = `in_pwm` / `out_1s`), puis File > Refresh System, Generate HDL, recompiler. |
 | `AVALON_COMPAS_0_BASE` inconnu | BSP non regénéré (Nios II > Generate BSP). Les soulignements rouges seuls viennent de l'indexeur d'Eclipse (*Index > Rebuild*). |
+| Build : `make[1]: *** [public.mk] Error 1` et `[../hello_world_small_bsp/-recurs-make-lib] Error 2`, plus `alt_u32` / `alt_u8` non résolus (rencontré le 17/12) | Le BSP datait d'avant l'ajout de `avalon_compas_0` (son `system.h` n'avait pas `AVALON_COMPAS_0_BASE` et gardait `AVALON_PWM_0_BASE` = 0x11000) alors que `mon_sopc.sopcinfo` avait changé. Generate BSP, Project > Clean, Build, puis programmer le nouveau `.sof` avant *Run As*. |
 | `valid` reste à 0 | `config` b0 (`raz_n`) à 0, ou pas de signal sur l'entrée : SW0 = 0 sans le fil entre JP1 broches 1 et 2, ou PWM arrêtée (`control` ≠ 3). Vérifier JP1 broche 1 à l'oscilloscope. |
 | Avec une vraie boussole : cap faux ou qui saute | Boussole non étalonnée ou près d'objets métalliques / de la carte ; la CMPS03 s'étalonne avec sa broche 6 (procédure dans sa documentation). |
