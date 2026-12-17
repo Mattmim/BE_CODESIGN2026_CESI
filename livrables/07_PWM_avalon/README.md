@@ -165,8 +165,8 @@ Tools > Platform Designer > ouvrir `mon_sopc.qsys`. Dans l'**IP Catalog** (à ga
 | `avalon_slave_0` | Avalon Memory Mapped Slave | `address` (`address`), `chipselect` (`chipselect`), `readdata` (`readdata`), `write_n` (`write_n`), `writedata` (`writedata`) |
 | `conduit_end` | Conduit | `out_pwm` (**`export`**), *Direction* output, *Width* 1 |
 
-   - Si `out_pwm` n'est pas dans un *Conduit* (ou s'il est signalé en erreur) : **<<add interface>>** > *Conduit*, glisser `out_pwm` dedans, et taper **`export`** dans *Signal Type*. C'est ce type qui donnera le port `pwm_export` (comme `leds_export` pour le PIO).
-   - Cliquer sur `avalon_slave_0` : **Associated Clock = `clock`**, **Associated Reset = `reset`**. Laisser *Address units* = **WORDS** (c'est ce qui place les registres à +0, +4, +8) et les temps (*Timing*) par défaut.
+   - Si `out_pwm` n'est pas dans un *Conduit* (pendant le TP, l'éditeur l'avait mis dans `avalon_slave_0` avec le type `writeresponsevalid`, d'où l'erreur *Interface with writeresponsevalid requires response signal*) : **<<add interface>>** > *Conduit*, glisser `out_pwm` dedans, et taper **`export`** dans *Signal Type*. C'est ce type qui donnera le port `pwm_export` (comme `leds_export` pour le PIO).
+   - Cliquer sur `avalon_slave_0` : **Associated Clock = `clock`**, **Associated Reset = `reset`** (sinon : *Interface must have an associated reset*). Laisser *Address units* = **WORDS** (c'est ce qui place les registres à +0, +4, +8) et les temps (*Timing*) par défaut.
    - Cliquer sur `reset` : *Associated Clock* = `clock`. Faire de même pour `conduit_end` si un avertissement le demande.
 6. La fenêtre de messages en bas doit indiquer **0 erreur**. **Finish…** > *Yes, Save* : Platform Designer écrit `avalon_pwm_hw.tcl` dans le dossier du projet. C'est la description du composant ; il ne faut pas le supprimer.
 
@@ -298,8 +298,8 @@ Comme pour les exercices précédents : compiler `src/pwm.vhd` et `tb/TB_pwm.vhd
 
 | Symptôme | Cause et solution |
 |---|---|
-| Component Editor : *avalon_slave_0 does not have an associated clock* (ou *reset*) | Cliquer sur `avalon_slave_0` dans *Signals & Interfaces* et choisir *Associated Clock* = `clock`, *Associated Reset* = `reset`. |
-| Component Editor : erreur sur `out_pwm` | Le signal n'est pas dans une interface *Conduit* : **<<add interface>>** > *Conduit*, y glisser `out_pwm`, *Signal Type* = `export`. |
+| Component Editor : `Error: avalon_slave_0: Interface must have an associated reset` (ou *clock*) | Cliquer sur `avalon_slave_0` dans *Signals & Interfaces* et choisir *Associated Reset* = `reset`, *Associated Clock* = `clock`. Erreur rencontrée pendant le TP. |
+| Component Editor : `Error: avalon_slave_0: Interface with writeresponsevalid requires response signal` | L'éditeur a rangé `out_pwm` (qu'il ne reconnaît pas) dans `avalon_slave_0` avec le type `writeresponsevalid` (réponse d'écriture Avalon, inutile ici). **<<add interface>>** > *Conduit*, y glisser `out_pwm` (ou choisir `conduit_end` dans son champ *Interface*), *Signal Type* = `export`. Erreur rencontrée pendant le TP. |
 | `avalon_pwm` absent de l'IP Catalog en rouvrant Platform Designer | `avalon_pwm_hw.tcl` n'est pas dans le dossier du projet. Le remettre à côté de `mon_sopc.qsys` (avec `avalon_pwm.vhd`), ou ajouter son dossier dans Tools > Options > *IP Search Path*. |
 | Quartus : `pwm_export` n'est pas un port de `mon_sopc` | Le conduit n'est pas exporté sous le nom `pwm`, ou son *Signal Type* n'est pas `export`. Voir le nom réel dans `mon_sopc/mon_sopc_inst.vhd`. |
 | Quartus : warning 10492 sur `control` | C'est le code d'origine du sujet ; la version de `src/avalon_pwm.vhd` le corrige. |
