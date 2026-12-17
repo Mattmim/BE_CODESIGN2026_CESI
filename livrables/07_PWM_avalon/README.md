@@ -313,7 +313,7 @@ Comme pour les exercices précédents : compiler `src/pwm.vhd` et `tb/TB_pwm.vhd
 | Essai | Attendu | Observé |
 |---|---|---|
 | Console Nios II | `Test du composant avalon_pwm`, puis `freq = 0x400`, `duty = 0x200`, `control = 0x3` | **Conforme** (17/12/2026) : les 3 registres sont relus avec les valeurs écrites, l'écriture et la lecture par le bus Avalon fonctionnent ([capture](captures/console_pwm_sujet.png)) |
-| LED7 | allumée à mi-luminosité | *à compléter* |
+| LED7 | allumée à mi-luminosité | **Conforme** : LED7 allumée (à 48,78 kHz l'œil ne voit pas le clignotement, seulement la luminosité moyenne) |
 | Oscilloscope sur GPIO_0[0] | période 20,50 µs (48,78 kHz), à 1 pendant 10,24 µs | **Conforme** : 20,502 µs, 48,776 kHz, à 1 pendant 10,242 µs (voir ci-dessous) |
 
 Console Nios II du programme `test_pwm_sujet` (projet `hello_world_small` réutilisé, BSP regénéré) :
