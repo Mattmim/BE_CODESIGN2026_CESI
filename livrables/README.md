@@ -34,7 +34,7 @@ Chaque exercice a son schéma bloc, sur le modèle du schéma `ex_mae` donné au
 | 5. Anti-rebond | [`schema_compteur_antirebond.png`](05_Compteur_antirebond/schemas/schema_compteur_antirebond.png) (et la MAE : [`mae_antirebond.png`](05_Compteur_antirebond/schemas/mae_antirebond.png)) |
 | 6. SOPC `sopc_compteur` | [`schema_sopc_compteur.png`](06_SOPC_compteur/schemas/schema_sopc_compteur.png) (avec les noms des ports générés par Platform Designer) |
 | Partie 3. Composant `avalon_pwm` | [`schema_avalon_pwm.png`](07_PWM_avalon/schemas/schema_avalon_pwm.png) et le SOPC complet : [`schema_sopc_pwm.png`](07_PWM_avalon/schemas/schema_sopc_pwm.png) |
-| BE. Acquisition du cap | [`schema_avalon_compas.png`](08_BE_compas/schemas/schema_avalon_compas.png) et la MAE : [`mae_gestion_compas.png`](08_BE_compas/schemas/mae_gestion_compas.png) |
+| BE. Acquisition du cap | [`schema_gestion_compas.png`](08_BE_compas/schemas/schema_gestion_compas.png), [`schema_avalon_compas.png`](08_BE_compas/schemas/schema_avalon_compas.png) et la MAE : [`mae_gestion_compas.png`](08_BE_compas/schemas/mae_gestion_compas.png) |
 
 Les schémas sont générés par [`outils/schemas/gen_schemas.py`](../outils/schemas/gen_schemas.py) (SVG), puis convertis en PNG par [`outils/schemas/render.js`](../outils/schemas/render.js).
 

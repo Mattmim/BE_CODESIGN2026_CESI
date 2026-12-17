@@ -32,6 +32,7 @@
 | [`src/sopc_be_pins.tcl`](src/sopc_be_pins.tcl) | Broches DE10-Nano |
 | [`soft/test_cap_boucle/test_cap_boucle.c`](soft/test_cap_boucle/test_cap_boucle.c) | Test **sans boussole** : la PWM du FPGA simule la boussole (SW0 = 1) |
 | [`soft/cap/cap.c`](soft/cap/cap.c) | Lecture du cap de la vraie boussole, rose des vents sur les LEDs (SW0 = 0) |
+| [`schemas/schema_gestion_compas.png`](schemas/schema_gestion_compas.png) | Schéma bloc du module `gestion_compas` (aussi en `.svg`), sur le modèle du schéma du tableau ([`schema_tableau_cap.png`](schemas/schema_tableau_cap.png)) |
 | [`schemas/schema_avalon_compas.png`](schemas/schema_avalon_compas.png) | Schéma bloc du composant (aussi en `.svg`) |
 | [`schemas/mae_gestion_compas.png`](schemas/mae_gestion_compas.png) | Machine à états (aussi en `.svg`) |
 
@@ -47,7 +48,19 @@ Donc **cap = (durée à 1 − 1 ms) / 100 µs**. À 50 MHz, 100 µs = 5000 cycle
 
 ## Fonctionnement de `gestion_compas`
 
-![Schéma bloc de avalon_compas](schemas/schema_avalon_compas.png)
+![Schéma bloc de gestion_compas](schemas/schema_gestion_compas.png)
+
+### Comparaison avec le schéma du tableau
+
+![Schéma du tableau (cap.vhd)](schemas/schema_tableau_cap.png)
+
+| Schéma du tableau | Module réalisé | Bilan |
+|---|---|---|
+| Entrées `clk_50M`, `raz_n`, `in_pwm_compas`, `continu`, `start_stop` | les mêmes, mêmes noms | conforme |
+| Sorties `data_valid` et `data_compas` (9 bits) | les mêmes, `data_compas[8..0]` | conforme |
+| Une MAE dans le bloc | MAE etat1 … etat4, plus la synchronisation, le top seconde, la mesure et la mémorisation du cap autour | conforme (détail en plus) |
+| Fichier `cap.vhd` | `gestion_compas.vhd`, entité `gestion_compas` (nom du cahier des charges) | nom différent |
+| Pas de sortie `out_1s` | sortie `out_1s` (top seconde), demandée par le cahier des charges ; reliée à GPIO_0[2] pour l'oscilloscope | en plus |
 
 - **Synchronisation** : `in_pwm_compas` vient de l'extérieur, sans rapport avec l'horloge. Il passe par 2 bascules avant d'être utilisé, puis une troisième bascule sert à détecter les fronts. `start_stop` est aussi mémorisé pour détecter ses fronts.
 - **Top seconde** : un compteur de 0 à `N_1S − 1` (50 000 000 cycles) donne une impulsion d'un cycle chaque seconde, `top_1s`, recopiée sur `out_1s`.
@@ -148,6 +161,8 @@ Vérifié aussi par un testbench provisoire (non livré) : impulsions décalées
 Une simulation provisoire **PWM → compas** (sortie de `avalon_pwm` reliée à l'entrée de `avalon_compas`, comme avec SW0 = 1 sur la carte) relit aussi exactement 0, 45, 90, 180, 270 et 359.
 
 ## Intégration dans Platform Designer
+
+![Schéma bloc de avalon_compas](schemas/schema_avalon_compas.png)
 
 On ajoute le composant au même système `mon_sopc` (projet `sopc_computer`), qui contient déjà `avalon_pwm_0`. Copier `avalon_compas.vhd` et `gestion_compas.vhd` dans le dossier du projet.
 
