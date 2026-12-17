@@ -149,6 +149,8 @@ On repart du système `mon_sopc` de l'exercice 6 (le « microcontrôleur vu au d
 
 Pour garder l'exercice 6 intact (son top-level ne connaît pas la sortie PWM), copier le dossier du projet Quartus de l'exercice 6 (projet `sopc_computer`) dans l'explorateur Windows, par exemple en `sopc_pwm`, puis ouvrir le `.qpf` de la copie. Les chemins d'un projet Quartus sont relatifs : la copie fonctionne telle quelle (les dossiers `db` et `incremental_db` peuvent être supprimés de la copie, ils seront recréés).
 
+Autre possibilité, retenue pendant le TP : faire une copie de sauvegarde du projet de l'exercice 6 (sur le bureau) et continuer la partie 3 dans le projet d'origine `sopc_computer`. Pour revenir à l'exercice 6, on rouvre la copie.
+
 Copier [`src/avalon_pwm.vhd`](src/avalon_pwm.vhd) dans le dossier du projet copié (à côté de `mon_sopc.qsys`).
 
 ### Étape 1 : création du composant (Component Editor)
