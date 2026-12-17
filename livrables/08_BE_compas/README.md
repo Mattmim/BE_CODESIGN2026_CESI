@@ -29,6 +29,7 @@
 | [`src/gestion_compas.vhd`](src/gestion_compas.vhd) | Partie fonctionnelle : mesure de l'impulsion, modes, top seconde |
 | [`src/avalon_compas.vhd`](src/avalon_compas.vhd) | Composant Avalon : registres `config` et `compas` + instance de `gestion_compas`. **Les deux fichiers vont dans le Component Editor.** |
 | [`tb/TB_gestion_compas.vhd`](tb/TB_gestion_compas.vhd) | Testbench du module, avec une boussole simulée (run 2800 us) |
+| [`tb/sim_gestion_compas.do`](tb/sim_gestion_compas.do) | Script ModelSim : compile, simule et affiche les chronogrammes de `TB_gestion_compas` (dont la MAE) |
 | [`tb/TB_avalon_compas.vhd`](tb/TB_avalon_compas.vhd) | Testbench du composant : joue le rôle du Nios II sur le bus (run 1400 us) |
 | [`src/sopc_be.vhd`](src/sopc_be.vhd) | Top-level du BE : `mon_sopc` avec `avalon_pwm_0` (boussole simulée) et `avalon_compas_0` ; SW0 = 1 : liaison interne, SW0 = 0 : par un fil |
 | [`src/sopc_be_pins.tcl`](src/sopc_be_pins.tcl) | Broches DE10-Nano |
@@ -163,7 +164,9 @@ La boussole du testbench utilise la même échelle que le module : le cap mesur�
 
 ### `TB_gestion_compas` (run 2800 us)
 
-Résultats obtenus avec GHDL (à retrouver dans ModelSim ; ajouter `i1/etat`, `i1/nb_pas` et `i1/top_1s`) :
+Dans ModelSim : mettre `gestion_compas.vhd`, `TB_gestion_compas.vhd` et [`tb/sim_gestion_compas.do`](tb/sim_gestion_compas.do) dans le même dossier, File > Change Directory vers ce dossier, puis taper `do sim_gestion_compas.do` dans le Transcript. Le script compile, lance la simulation, affiche les entrées, la MAE (`i1/ep` avec le nom des états, `i1/etat` en nombre, `i1/nb_pas`, `i1/top_1s`) et les sorties (`data_compas` en décimal), puis fait `run 2800 us`. etat4 ne dure qu'un cycle (20 ns) : zoomer sur la fin d'une impulsion pour le voir.
+
+Résultats obtenus avec GHDL (à retrouver dans ModelSim) :
 
 | Instant | Scénario | Résultat |
 |---|---|---|
