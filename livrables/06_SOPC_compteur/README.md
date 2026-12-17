@@ -13,7 +13,8 @@ Un SOPC (*System On Programmable Chip*) est un microcontrôleur construit dans l
 | [`src/sopc_compteur.vhd`](src/sopc_compteur.vhd) | Top-level VHDL : instancie le système `mon_sopc` et le relie à la carte (remplace la feuille `sopc_compteur.bdf` du sujet, voir [1.5](#15-retour-dans-quartus--qip-top-level-broches-compilation)) |
 | [`src/sopc_compteur_pins.tcl`](src/sopc_compteur_pins.tcl) | Script d'affectation des broches DE10-Nano (Tools > Tcl Scripts) |
 | [`src/sopc_compteur.sdc`](src/sopc_compteur.sdc) | Contrainte d'horloge 50 MHz pour le Timing Analyzer (facultatif) |
-| [`soft/test_compteur/compteur.c`](soft/test_compteur/compteur.c) | Programme C du Nios II (projet `test_compteur`, modèle *Hello World Small*) |
+| [`soft/test_boutons/boutons_leds.c`](soft/test_boutons/boutons_leds.c) | Premier programme de test : les boutons allument les LEDs (projet `test_boutons`) |
+| [`soft/test_compteur/compteur.c`](soft/test_compteur/compteur.c) | Programme C du compteur (projet `test_compteur`, modèle *Hello World Small*) |
 | [`schemas/schema_sopc_compteur.png`](schemas/schema_sopc_compteur.png) | Schéma bloc du SOPC avec les noms réels des ports (aussi en `.svg`) |
 | [`captures/platform_designer_address_map.png`](captures/platform_designer_address_map.png) | Carte des adresses du système `mon_sopc` (Platform Designer, onglet *Address Map*) |
 | `captures/` | Rapport de compilation, console Nios II, photo de la carte *(à ajouter)* |
@@ -157,17 +158,45 @@ Après la programmation, les LEDs restent éteintes : le Nios II attend son prog
 
 ### 2.1 Projet Nios II SBT
 
+On fait deux projets logiciels sur le même matériel : d'abord **`test_boutons`**, un petit programme qui vérifie les boutons et les LEDs, puis **`test_compteur`**, le compteur du sujet. Chaque projet a son propre `main`, il faut donc un projet par programme.
+
 1. Tools > **Nios II Software Build Tools for Eclipse**, espace de travail : un dossier `software` dans le répertoire du projet.
 2. File > New > **Nios II Application and BSP from Template** :
    - *SOPC Information File* : `mon_sopc.sopcinfo` (répertoire du projet), *CPU* : `cpu` ;
-   - *Project name* : **`test_compteur`** ;
+   - *Project name* : **`test_boutons`** (puis, pour le second projet, **`test_compteur`**) ;
    - *Template* : **Hello World Small**, puis *Finish*.
 
-   Deux projets apparaissent : `test_compteur` (l'application) et `test_compteur_bsp` (le *Board Support Package* : pilotes, `system.h`, éditeur de liens).
-3. Remplacer `hello_world_small.c` par [`compteur.c`](soft/test_compteur/compteur.c) : copier le fichier dans le dossier `test_compteur`, supprimer `hello_world_small.c`, puis clic droit > Refresh.
-4. Clic droit sur `test_compteur` > **Build Project**. La console indique la taille du programme (*KBytes program size*) et la place restante (*KBytes free for stack + heap*) dans les 20 ko : à relever.
+   Deux projets apparaissent : `test_boutons` (l'application) et `test_boutons_bsp` (le *Board Support Package* : pilotes, `system.h`, éditeur de liens).
+3. Remplacer `hello_world_small.c` par le programme ([`boutons_leds.c`](soft/test_boutons/boutons_leds.c) pour `test_boutons`, [`compteur.c`](soft/test_compteur/compteur.c) pour `test_compteur`) : copier le fichier dans le dossier du projet, supprimer `hello_world_small.c`, puis clic droit > Refresh. On peut aussi simplement coller le code dans `hello_world_small.c`.
+4. Clic droit sur le projet > **Build Project**. La console indique la taille du programme (*KBytes program size*) et la place restante (*KBytes free for stack + heap*) dans les 20 ko : à relever.
 
-### 2.2 Le programme `compteur.c`
+### 2.2 Premier programme : les boutons allument les LEDs
+
+Avant le compteur, [`boutons_leds.c`](soft/test_boutons/boutons_leds.c) vérifie que le matériel fonctionne : lecture du PIO `boutons`, écriture du PIO `leds` et messages sur la console par le JTAG UART.
+
+```c
+boutons = IORD_ALTERA_AVALON_PIO_DATA(BOUTONS_BASE) & 3;   // bit à 0 = bouton appuyé
+appuis  = ~boutons & 3;                                    // bit à 1 = bouton appuyé
+leds = 0;
+if (appuis & 1) leds |= 0x0F;                              // KEY0 : LED0 à LED3
+if (appuis & 2) leds |= 0xF0;                              // KEY1 : LED4 à LED7
+IOWR_ALTERA_AVALON_PIO_DATA(LEDS_BASE, leds);
+```
+
+| Boutons appuyés | `boutons` lu | LEDs allumées | `leds` |
+|---|---|---|---|
+| aucun | 3 (`11`) | aucune | 0x00 |
+| KEY0 | 2 (`10`) | LED0 à LED3 | 0x0F |
+| KEY1 | 1 (`01`) | LED4 à LED7 | 0xF0 |
+| les deux | 0 (`00`) | les 8 | 0xFF |
+
+La boucle tourne sans pause : les LEDs suivent les boutons immédiatement. La console affiche une ligne `boutons = …, leds = …` à chaque changement.
+
+L'inversion `~boutons` est nécessaire parce que les boutons sont **actifs à 0**. La version la plus courte, en commentaire dans le programme du sujet (`*leds = *boutons;`), fait l'inverse de ce qu'on attend : LED0 et LED1 sont **allumées au repos** et s'éteignent quand on appuie. C'est une bonne façon de constater que les boutons sont actifs à 0.
+
+Le programme a été vérifié sur PC (gcc, faux registres PIO) pour les 4 combinaisons de boutons.
+
+### 2.3 Le programme `compteur.c`
 
 ```c
 a = IORD_ALTERA_AVALON_PIO_DATA(BOUTONS_BASE) & 3;   // lecture des 2 boutons
@@ -206,10 +235,10 @@ Les rebonds des boutons ne gênent pas : les KEY de la DE10-Nano sont déjà fil
 
 Le programme a été vérifié avant le test sur carte : compilé sur PC avec `gcc`, avec de fausses versions de `system.h` et des registres PIO, et un scénario de boutons sur 268 s simulées (comptage, blocage par KEY0, remise à 0 par KEY1 puis par les deux boutons, passage de 255 à 0). Les 15 vérifications sont correctes.
 
-### 2.3 Exécution et débogage
+### 2.4 Exécution et débogage
 
 1. Programmer d'abord le FPGA avec `sopc_compteur.sof` (1.6).
-2. Clic droit sur `test_compteur` > **Run As > Nios II Hardware**. Si l'onglet *Target Connection* ne trouve pas le processeur : *Refresh Connections*. Le programme est téléchargé dans la RAM on-chip puis lancé ; la console *Nios II Console* affiche les messages du JTAG UART.
+2. Clic droit sur le projet (`test_boutons`, puis `test_compteur`) > **Run As > Nios II Hardware**. Si l'onglet *Target Connection* ne trouve pas le processeur : *Refresh Connections*. Le programme est téléchargé dans la RAM on-chip puis lancé ; la console *Nios II Console* affiche les messages du JTAG UART.
 3. **Debug As > Nios II Hardware** : le programme s'arrête sur la première ligne de `main`. *Resume* lance, *Suspend* arrête, double-clic dans la marge = point d'arrêt. Pour voir `compteur` et `a` : suspendre, puis dans la vue *Variables* > clic droit > *Add Global Variables*.
 
 ## Simulation et temps réduits
@@ -223,6 +252,18 @@ Le programme a été vérifié avant le test sur carte : compilé sur PC avec `g
 La simulation est facultative dans le sujet (« éventuellement simulation avec ModelSim »). Simuler le SOPC demanderait de simuler tout le processeur avec le programme chargé dans la RAM, soit 50 millions de cycles par seconde de comptage. Le test se fait donc directement sur la carte, après la vérification du programme sur PC décrite plus haut.
 
 ## Test sur carte
+
+### Programme `test_boutons`
+
+| Essai | Attendu | Observé |
+|---|---|---|
+| Aucun bouton | LEDs éteintes | *à compléter* |
+| KEY0 appuyé | LED0 à LED3 allumées | *à compléter* |
+| KEY1 appuyé | LED4 à LED7 allumées | *à compléter* |
+| KEY0 + KEY1 | les 8 LEDs allumées | *à compléter* |
+| Console Nios II | `Test boutons -> LEDs` puis une ligne par changement | *à compléter* |
+
+### Programme `test_compteur`
 
 Comportement attendu après *Run As* :
 
@@ -246,7 +287,7 @@ Comportement attendu après *Run As* :
 | Symptôme | Cause et solution |
 |---|---|
 | *System Messages* : `mon_sopc.cpu -> exception slave is not specified` (ou *reset slave*) | Erreur normale tant que les vecteurs ne sont pas réglés : double-clic sur `cpu` > onglet *Vectors* > *Reset vector memory* et *Exception vector memory* = `onchip_ram.s1` (1.4, étape 1). Si `onchip_ram.s1` n'est pas proposé, relier d'abord `cpu.instruction_master` et `cpu.data_master` à `onchip_ram.s1`. |
-| `BOUTONS_BASE` ou `LEDS_BASE` non déclaré à la compilation C | Les PIO ne s'appellent pas `boutons` et `leds` dans Platform Designer. Les renommer, regénérer, puis clic droit sur `test_compteur_bsp` > Nios II > Generate BSP. |
+| `BOUTONS_BASE` ou `LEDS_BASE` non déclaré à la compilation C | Les PIO ne s'appellent pas `boutons` et `leds` dans Platform Designer. Les renommer, regénérer, puis clic droit sur le projet `..._bsp` > Nios II > Generate BSP. |
 | Erreur sur `boutons_export` ou `leds_export` à la compilation Quartus | Nom d'export différent (par exemple `boutons_external_connection_export`) : renommer l'export (1.3) ou adapter le `port map` de `sopc_compteur.vhd`. |
 | `mon_sopc` introuvable dans Quartus | Le `.qip` n'est pas dans le projet (1.5, étape 1). |
 | *System ID mismatch* ou *timestamp mismatch* au téléchargement | Le `.sof` et le BSP ne viennent pas de la même génération du système. Reprogrammer le `.sof`, regénérer le BSP (Nios II > Generate BSP) et recompiler. |
