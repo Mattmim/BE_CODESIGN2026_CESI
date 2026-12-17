@@ -37,11 +37,11 @@
 
 ## Le signal de la boussole
 
-D'après la documentation du constructeur (Devantech), [CMPS03](https://www.robot-electronics.co.uk/htm/cmps3doc.htm) comme [CMPS10](https://embdev.net/attachment/633682/CMPS10.pdf) :
+D'après la documentation du constructeur (Devantech), [CMPS03](../../Doc/CMPS03%20documentation.pdf) (copie dans [`Doc/`](../../Doc/), brochage dans [`Doc/CMPS03.png`](../../Doc/CMPS03.png)) comme [CMPS10](https://embdev.net/attachment/633682/CMPS10.pdf) (la copie [`Doc/CMPS10 Serial documentation.pdf`](../../Doc/CMPS10%20Serial%20documentation.pdf) ne décrit que le mode série) :
 
 - la sortie PWM est à 1 pendant **1 ms (0°) à 36,99 ms (359,9°)** : **100 µs par degré, plus 1 ms de décalage** ;
 - elle reste ensuite à 0 pendant **65 ms** : une période dure de 66 à 102 ms ;
-- la CMPS03 s'alimente en **5 V** (15 mA) ; la CMPS10 de 3,3 V à 5 V.
+- la CMPS03 s'alimente en **5 V** (25 mA nominal) ; la CMPS10 de 3,6 V à 5 V.
 
 Donc **cap = (durée à 1 − 1 ms) / 100 µs**. À 50 MHz, 100 µs = 5000 cycles d'horloge.
 
@@ -202,9 +202,11 @@ IP Catalog > **New…**, comme pour `avalon_pwm` :
 | 9 : 0 V | JP1 broche 12 (GND) |
 | 4 : PWM | **pont diviseur** : 1,8 kΩ en série vers JP1 broche 2 (GPIO_0[1]), 3,3 kΩ de GPIO_0[1] à la masse |
 | 2 : SCL et 3 : SDA | reliées au +5 V par des résistances de tirage d'environ 47 kΩ (le module n'en a pas ; la documentation le demande quand l'I2C n'est pas utilisé) |
-| 5, 6, 7, 8 | non connectées (6 = étalonnage, 7 = choix 50/60 Hz et 8 = reset ont leur propre résistance de tirage) |
+| 5 : Calibrating | non connectée (sortie à 0 pendant l'étalonnage ; on peut y mettre une LED vers le +5 V avec 390 Ω) |
+| 6 : Calibrate | non connectée (résistance de tirage sur le module ; sert seulement à l'étalonnage) |
+| 7 et 8 | non connectées (inutilisées, résistances de tirage sur le module) |
 
-**Attention** : la sortie PWM de la CMPS03 monte à 5 V, alors que les broches du FPGA sont en 3,3 V (3.3-V LVTTL). Le pont diviseur donne 5 × 3,3 / (1,8 + 3,3) = 3,24 V. Sans lui, on risque d'abîmer le FPGA. Une CMPS10 alimentée en 3,3 V (JP1 broche 29) se branche directement ; voir sa documentation pour le brochage.
+**Attention** : la sortie PWM de la CMPS03 monte à 5 V, alors que les broches du FPGA sont en 3,3 V (3.3-V LVTTL). Le pont diviseur donne 5 × 3,3 / (1,8 + 3,3) = 3,24 V. Sans lui, on risque d'abîmer le FPGA. La CMPS10 demande au moins 3,6 V : elle s'alimente aussi en 5 V (JP1 broche 11), donc même pont diviseur ; voir sa documentation pour le brochage et le choix du mode PWM.
 
 ## Logiciel
 
