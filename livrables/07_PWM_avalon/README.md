@@ -10,7 +10,7 @@ Platform Designer ne propose que des composants génériques (processeur, mémoi
 
 L'autre méthode (citée par le sujet) consiste à décrire le composant en VHDL hors du système et à le relier au Nios II par des PIO : simple, mais il faut un PIO par signal, ce qui devient lourd quand le composant a beaucoup d'entrées et de sorties. Avec l'interface Avalon, le composant est directement un périphérique du processeur, à une adresse, comme les PIO.
 
-*État : code VHDL, testbenchs (simulés avec GHDL), top-level, broches et programmes C (vérifiés sur PC) prêts. Composant `avalon_pwm` créé dans le Component Editor (17/12/2026). Il reste l'ajout au système, la compilation, la simulation ModelSim (captures) et le test sur carte (tableaux à compléter).*
+*État : code VHDL, testbenchs (simulés avec GHDL), top-level, broches et programmes C (vérifiés sur PC) prêts. Composant `avalon_pwm` créé dans le Component Editor et ajouté à `mon_sopc` (adresse 0x11000, 17/12/2026). Il reste la génération, la compilation, la simulation ModelSim (captures) et le test sur carte (tableaux à compléter).*
 
 ## Fichiers
 
@@ -29,7 +29,8 @@ L'autre méthode (citée par le sujet) consiste à décrire le composant en VHDL
 | [`schemas/schema_sopc_pwm.png`](schemas/schema_sopc_pwm.png) | Schéma du SOPC avec le composant (aussi en `.svg`) |
 | [`captures/component_editor_erreur_out_pwm.png`](captures/component_editor_erreur_out_pwm.png) | Component Editor avant correction : `out_pwm` dans `avalon_slave_0` (erreurs *writeresponsevalid* et *associated reset*) |
 | [`captures/component_editor_signaux_corriges.png`](captures/component_editor_signaux_corriges.png) | Component Editor corrigé : les 4 interfaces `avalon_slave_0`, `clock`, `conduit_end`, `reset` |
-| `captures/` | Simulations ModelSim, Address Map, oscilloscope *(à ajouter)* |
+| [`captures/platform_designer_address_map.png`](captures/platform_designer_address_map.png) | Carte des adresses de `mon_sopc` avec `avalon_pwm_0` |
+| `captures/` | Simulations ModelSim, oscilloscope *(à ajouter)* |
 
 ## Schémas
 
@@ -195,7 +196,23 @@ Le composant apparaît dans l'IP Catalog, sous *Project* (ou le *Group* choisi).
 | `cpu.data_master` | `avalon_pwm_0.avalon_slave_0` |
 
 3. Colonne *Export* de `avalon_pwm_0.conduit_end` : double-clic, nom **`pwm`** (Platform Designer propose `avalon_pwm_0_conduit_end`). Port généré : **`pwm_export`**.
-4. System > **Assign Base Addresses**. Le composant occupe 16 octets (4 mots : `address` sur 2 bits). Les adresses des autres composants peuvent changer : ce n'est pas gênant, le programme utilise les noms de `system.h`. Relever l'onglet *Address Map* (capture à ajouter dans `captures/`).
+4. System > **Assign Base Addresses**. Le composant occupe 16 octets (4 mots : `address` sur 2 bits). Les adresses des autres composants peuvent changer : ce n'est pas gênant, le programme utilise les noms de `system.h`.
+
+   Adresses obtenues (onglet *Address Map*, 17/12/2026) :
+
+   ![Address Map de mon_sopc avec avalon_pwm_0](captures/platform_designer_address_map.png)
+
+| Composant | Interface | Partie 3 | Exercice 6 |
+|---|---|---|---|
+| `avalon_pwm_0` | `avalon_slave_0_1` | **0x0001 1000 - 0x0001 100F** (16 octets) | — |
+| `leds` | `s1` | 0x0001 1010 - 0x0001 101F | 0x0001 1000 |
+| `boutons` | `s1` | 0x0001 1020 - 0x0001 102F | 0x0001 1010 |
+| `sysid` | `control_slave` | 0x0001 1030 - 0x0001 1037 | 0x0001 1020 |
+| `jtag_uart` | `avalon_jtag_slave` | 0x0001 1038 - 0x0001 103F | 0x0001 1028 |
+| `cpu` | `debug_mem_slave` | 0x0001 0800 - 0x0001 0FFF | inchangé |
+| `onchip_ram` | `s1` | 0x0000 8000 - 0x0000 CFFF | inchangé |
+
+   Les registres du composant sont donc en 0x11000 (`freq`), 0x11004 (`duty`) et 0x11008 (`control`). *Assign Base Addresses* a placé `avalon_pwm_0` en premier et décalé les autres périphériques de 0x10 : c'est pour cela que le programme C utilise `AVALON_PWM_0_BASE`, `LEDS_BASE`… et jamais les valeurs. Le nom d'interface `avalon_slave_0_1` (au lieu de `avalon_slave_0`) n'a pas d'effet : la constante de `system.h` vient du nom de l'instance.
 5. *System Messages* : 0 erreur. File > Save, puis **Generate HDL…** (*Synthesis* en VHDL, *Create block symbol file*, *Simulation* à *None*) > *Generate*.
 
 Après la génération, ouvrir `mon_sopc/mon_sopc_inst.vhd` : la liste des ports doit contenir `pwm_export : out std_logic`. Si le nom est différent (par exemple `pwm_new_signal`), renommer le *Signal Type* en `export` dans le Component Editor (clic droit sur le composant > *Edit…*), ou adapter le `port map` de `sopc_pwm.vhd`.
