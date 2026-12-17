@@ -130,6 +130,25 @@ Choix faits là où le cahier des charges ne précise pas :
 
 Lecture de `compas` : `cap = valeur & 0x1FF`, `valide = (valeur >> 9) & 1`. Exemple : 0x27B = 1 0111 1011 → valide, cap 123.
 
+### Conformité au cahier des charges
+
+Relecture point par point du cahier des charges (17/12) avec le code de [`gestion_compas.vhd`](src/gestion_compas.vhd) et les simulations (temps de `TB_gestion_compas`, réduits).
+
+| Cahier des charges | Réalisation | Vérifié par | Bilan |
+|---|---|---|---|
+| `clk_50M` : horloge 50 MHz | tous les process sur `rising_edge(clk_50M)` ; generics 5000 cycles = 100 µs, 50 000 000 cycles = 1 s | calcul, compilation (marge 10,77 ns) | conforme |
+| `raz_n` : reset actif à 0, initialise le circuit | reset asynchrone de tous les process : `ep` = etat1, cap = 0, `data_valid` = 0, compteurs à 0 | `TB_avalon_compas` (`config` = 0 à 1300 µs → lecture 0) | conforme |
+| `in_pwm_compas` : durée de 1 ms à 36,9 ms | 2 bascules de synchronisation, mesure par pas de 100 µs arrondie, cap = pas − 10 borné de 0 à 359 ; au-delà de 51,1 ms : rejet | TB : 90, 270, 45, 359, 0 mesurés exactement ; impulsions ±4 cycles, 600 pas rejetés | conforme |
+| `continu` = 1 : donnée rafraîchie toutes les secondes | une acquisition à chaque top seconde, cap mis à jour en fin de mesure (≤ 140 ms après le top) | TB : tops à 500 et 1000 µs, cap 90 à 623 µs, 270 à 1181 µs | conforme |
+| `continu` = 0 : mode monocoup | aucune mesure sans demande de `start_stop` | TB : 1250-1350 µs, pas de mesure | conforme |
+| `start_stop` = 1 démarre une acquisition (monocoup) | démarrage sur le **passage** à 1 : une mesure par demande | TB : `start_stop` = 1 à 1350 µs → 45 à 1463 µs | conforme (choix : front et non niveau, sinon mesures en boucle tant que `start_stop` = 1) |
+| `start_stop` = 0 remet `data_valid` à 0 | sur le passage à 0, `data_valid` ← 0 ; en monocoup, une mesure en cours est abandonnée | TB : 1650 et 2050 µs, `data_valid` = 0 | conforme |
+| `data_valid` = 1 quand une mesure est valide | passe à 1 en etat4 (fin d'impulsion complète) ; en continu reste à 1 | TB : 623, 1463, 2011 µs | conforme |
+| `data_valid` remis à 0 quand `start_stop` passe à 0 | idem ligne `start_stop` = 0 (dans les deux modes) | TB | conforme |
+| `out_1s` : top seconde de contrôle | impulsion d'un cycle chaque seconde, sortie sur GPIO_0[2] | TB : tops à 500,09 et 1000,09 µs | conforme |
+| `data_compas` : cap réel en degrés sur 9 bits | `data_compas[8..0]`, 0 à 359 ; garde la dernière mesure | TB, boucle PWM → mesure (10 caps) | conforme |
+| Registres Avalon : `config` (b2, b1, b0) en 0, `compas` (b9, b8..b0) en 1 | `avalon_compas.vhd`, adresses 0x11000 et 0x11004 | `TB_avalon_compas` (0x27B, 0x2C8…), Address Map | conforme |
+
 ## Simulation
 
 ### Temps réduits pour la simulation
