@@ -372,8 +372,24 @@ Les deux programmes ont été vérifiés sur PC (gcc) avec un modèle en C du ma
 | KEY0 + KEY1, puis rotations | `mode monocoup`, une mesure par appui, en 140 ms au plus | *à compléter* |
 | SW0 = 0 sans fil | plus de nouvelle mesure (monocoup : `pas de mesure`) | *à compléter* |
 | SW0 = 0 avec le fil JP1 1 → 2 | mêmes résultats qu'avec SW0 = 1 | *à compléter* |
-| Oscilloscope JP1 broche 1, cap 90 | 10 ms à 1, 65 ms à 0 (période 75 ms, 13,3 Hz) | *à compléter* |
-| Oscilloscope JP1 broche 1, cap 0 puis 350 | 1 ms / 66 ms, puis 36 ms / 101 ms | *à compléter* |
+| Oscilloscope JP1 broche 1 (boussole simulée) | largeur = 1 ms + cap × 100 µs, période = largeur + 65 ms | conforme, voir ci-dessous |
+
+**Signal de la boussole simulée à l'oscilloscope** (Keysight DSOX1202G, voie 1 sur GPIO_0[0], 17/12) :
+
+| Cap simulé | Largeur attendue | Largeur mesurée | Période attendue | Période mesurée | Fréquence mesurée | Cap retrouvé = (largeur − 1 ms) / 100 µs |
+|---|---|---|---|---|---|---|
+| 0° | 1 ms | **1,00 ms** | 66 ms | **66,00 ms** | 15,152 Hz | 0° |
+| 180° | 19 ms | **19,00 ms** | 84 ms | **84,00 ms** | 11,905 Hz | 180° |
+| 250° | 26 ms | **26,00 ms** | 91 ms | **91,00 ms** | 10,989 Hz | 250° |
+| 350° | 36 ms | **36,00 ms** | 101 ms | **101,00 ms** | 9,901 Hz | 350° |
+
+Le générateur PWM reproduit exactement le signal de la datasheet de la CMPS03 : l'impulsion vaut 1 ms + cap × 100 µs, et le signal reste toujours 65 ms à 0 (période − largeur = 65,00 ms dans les quatre cas). Pour retrouver le cap, il faut donc **retirer la 1 ms de décalage** puis diviser par 100 µs : c'est le calcul `cap = nb_pas − 10` de `gestion_compas` (10 pas de 100 µs = 1 ms).
+
+| Cap 0° | Cap 180° |
+|---|---|
+| ![Cap 0](captures/oscilloscope_cap_000.png) | ![Cap 180](captures/oscilloscope_cap_180.png) |
+| **Cap 250°** | **Cap 350°** |
+| ![Cap 250](captures/oscilloscope_cap_250.png) | ![Cap 350](captures/oscilloscope_cap_350.png) |
 
 ## Problèmes possibles
 
