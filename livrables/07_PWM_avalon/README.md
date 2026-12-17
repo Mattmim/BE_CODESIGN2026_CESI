@@ -10,7 +10,7 @@ Platform Designer ne propose que des composants génériques (processeur, mémoi
 
 L'autre méthode (citée par le sujet) consiste à décrire le composant en VHDL hors du système et à le relier au Nios II par des PIO : simple, mais il faut un PIO par signal, ce qui devient lourd quand le composant a beaucoup d'entrées et de sorties. Avec l'interface Avalon, le composant est directement un périphérique du processeur, à une adresse, comme les PIO.
 
-*État : code VHDL, testbenchs (simulés avec GHDL), top-level, broches et programmes C (vérifiés sur PC) prêts. Il reste la simulation ModelSim (captures), l'intégration dans Platform Designer, la compilation et le test sur carte (tableaux à compléter).*
+*État : code VHDL, testbenchs (simulés avec GHDL), top-level, broches et programmes C (vérifiés sur PC) prêts. Composant `avalon_pwm` créé dans le Component Editor (17/12/2026). Il reste l'ajout au système, la compilation, la simulation ModelSim (captures) et le test sur carte (tableaux à compléter).*
 
 ## Fichiers
 
@@ -28,7 +28,8 @@ L'autre méthode (citée par le sujet) consiste à décrire le composant en VHDL
 | [`schemas/schema_avalon_pwm.png`](schemas/schema_avalon_pwm.png) | Schéma bloc du composant (aussi en `.svg`) |
 | [`schemas/schema_sopc_pwm.png`](schemas/schema_sopc_pwm.png) | Schéma du SOPC avec le composant (aussi en `.svg`) |
 | [`captures/component_editor_erreur_out_pwm.png`](captures/component_editor_erreur_out_pwm.png) | Component Editor avant correction : `out_pwm` dans `avalon_slave_0` (erreurs *writeresponsevalid* et *associated reset*) |
-| `captures/` | Simulations ModelSim, Component Editor corrigé, Address Map, oscilloscope *(à ajouter)* |
+| [`captures/component_editor_signaux_corriges.png`](captures/component_editor_signaux_corriges.png) | Component Editor corrigé : les 4 interfaces `avalon_slave_0`, `clock`, `conduit_end`, `reset` |
+| `captures/` | Simulations ModelSim, Address Map, oscilloscope *(à ajouter)* |
 
 ## Schémas
 
@@ -171,6 +172,10 @@ Tools > Platform Designer > ouvrir `mon_sopc.qsys`. Dans l'**IP Catalog** (à ga
      ![Component Editor : out_pwm rangé par erreur dans avalon_slave_0](captures/component_editor_erreur_out_pwm.png)
 
      *Erreur rencontrée pendant le TP : `out_pwm` dans `avalon_slave_0` avec le type `writeresponsevalid_n`, et* Associated Reset *à `none`.*
+
+     Après correction (`out_pwm` dans `conduit_end` en `export`, *Associated Reset* = `reset`) :
+
+     ![Component Editor : interfaces corrigées](captures/component_editor_signaux_corriges.png)
 
    - Cliquer sur `avalon_slave_0` : **Associated Clock = `clock`**, **Associated Reset = `reset`** (sinon : *Interface must have an associated reset*). Laisser *Address units* = **WORDS** (c'est ce qui place les registres à +0, +4, +8) et les temps (*Timing*) par défaut.
    - Cliquer sur `reset` : *Associated Clock* = `clock`. Faire de même pour `conduit_end` si un avertissement le demande.
