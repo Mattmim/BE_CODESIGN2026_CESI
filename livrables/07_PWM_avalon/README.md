@@ -10,7 +10,7 @@ Platform Designer ne propose que des composants génériques (processeur, mémoi
 
 L'autre méthode (citée par le sujet) consiste à décrire le composant en VHDL hors du système et à le relier au Nios II par des PIO : simple, mais il faut un PIO par signal, ce qui devient lourd quand le composant a beaucoup d'entrées et de sorties. Avec l'interface Avalon, le composant est directement un périphérique du processeur, à une adresse, comme les PIO.
 
-*État : code VHDL, testbenchs (simulés avec GHDL), top-level, broches et programmes C (vérifiés sur PC) prêts. Composant `avalon_pwm` créé dans le Component Editor et ajouté à `mon_sopc` (adresse 0x11000, 17/12/2026). Système généré, compilé et programmé ; le programme du sujet tourne sur la carte et relit les registres. Il reste l'observation de LED7, le programme avec les boutons, les ressources de compilation et la simulation ModelSim (tableaux à compléter).*
+*État : code VHDL, testbenchs (simulés avec GHDL), top-level, broches et programmes C (vérifiés sur PC) prêts. Composant `avalon_pwm` créé dans le Component Editor et ajouté à `mon_sopc` (adresse 0x11000, 17/12/2026). Système généré, compilé et programmé ; le programme du sujet tourne sur la carte, relit les registres, et la PWM mesurée à l'oscilloscope est conforme (48,776 kHz, 50 %). Il reste le programme avec les boutons, les ressources de compilation et la simulation ModelSim (tableaux à compléter).*
 
 ## Fichiers
 
@@ -31,7 +31,8 @@ L'autre méthode (citée par le sujet) consiste à décrire le composant en VHDL
 | [`captures/component_editor_signaux_corriges.png`](captures/component_editor_signaux_corriges.png) | Component Editor corrigé : les 4 interfaces `avalon_slave_0`, `clock`, `conduit_end`, `reset` |
 | [`captures/platform_designer_address_map.png`](captures/platform_designer_address_map.png) | Carte des adresses de `mon_sopc` avec `avalon_pwm_0` |
 | [`captures/console_pwm_sujet.png`](captures/console_pwm_sujet.png) | Console Nios II du programme du sujet : registres relus |
-| `captures/` | Simulations ModelSim, oscilloscope *(à ajouter)* |
+| [`captures/oscilloscope_pwm_sujet.png`](captures/oscilloscope_pwm_sujet.png) | Oscilloscope sur GPIO_0[0], programme du sujet : 48,776 kHz, 10,242 µs à 1 |
+| `captures/` | Simulations ModelSim *(à ajouter)* |
 
 ## Schémas
 
@@ -313,11 +314,26 @@ Comme pour les exercices précédents : compiler `src/pwm.vhd` et `tb/TB_pwm.vhd
 |---|---|---|
 | Console Nios II | `Test du composant avalon_pwm`, puis `freq = 0x400`, `duty = 0x200`, `control = 0x3` | **Conforme** (17/12/2026) : les 3 registres sont relus avec les valeurs écrites, l'écriture et la lecture par le bus Avalon fonctionnent ([capture](captures/console_pwm_sujet.png)) |
 | LED7 | allumée à mi-luminosité | *à compléter* |
-| Oscilloscope sur GPIO_0[0] | période 20,50 µs (48,78 kHz), à 1 pendant 10,24 µs | *à compléter* |
+| Oscilloscope sur GPIO_0[0] | période 20,50 µs (48,78 kHz), à 1 pendant 10,24 µs | **Conforme** : 20,502 µs, 48,776 kHz, à 1 pendant 10,242 µs (voir ci-dessous) |
 
 Console Nios II du programme `test_pwm_sujet` (projet `hello_world_small` réutilisé, BSP regénéré) :
 
 ![Console Nios II : relecture des registres](captures/console_pwm_sujet.png)
+
+Signal mesuré à l'oscilloscope (Keysight DSOX1202G) sur GPIO_0[0], programme `test_pwm_sujet` :
+
+![Oscilloscope : PWM à 48,776 kHz, rapport cyclique 50 %](captures/oscilloscope_pwm_sujet.png)
+
+| | Théorie (`freq` = 0x400, `duty` = 0x200) | Mesure |
+|---|---|---|
+| Période | 1025 × 20 ns = 20,500 µs | 20,502 µs |
+| Fréquence | 50 MHz / 1025 = 48,780 kHz | 48,776 kHz |
+| Largeur à 1 | 512 × 20 ns = 10,240 µs | 10,242 µs |
+| Rapport cyclique | 512 / 1025 = 49,95 % | 49,96 % |
+| Niveau haut | 3,3 V (3.3-V LVTTL) | environ 3,3 V (seuil de déclenchement à 1,66 V) |
+
+- La mesure confirme que la période vaut **`freq` + 1 cycles** : avec 1024 cycles on aurait mesuré 20,48 µs et 48,83 kHz. Pour diviser exactement par 1024, il faut `freq` = 0x3FF.
+- L'écart de 2 ns (0,01 %) vient de la précision de l'oscillateur 50 MHz de la carte et de la base de temps de l'oscilloscope, pas du composant.
 
 ### Programme `test_pwm`
 
