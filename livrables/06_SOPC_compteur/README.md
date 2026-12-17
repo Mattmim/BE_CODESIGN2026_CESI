@@ -14,6 +14,7 @@ Un SOPC (*System On Programmable Chip*) est un microcontrôleur construit dans l
 | [`src/sopc_compteur_pins.tcl`](src/sopc_compteur_pins.tcl) | Script d'affectation des broches DE10-Nano (Tools > Tcl Scripts) |
 | [`src/sopc_compteur.sdc`](src/sopc_compteur.sdc) | Contrainte d'horloge 50 MHz pour le Timing Analyzer (facultatif) |
 | [`soft/test_boutons/boutons_leds.c`](soft/test_boutons/boutons_leds.c) | Premier programme de test : les boutons allument les LEDs (projet `test_boutons`) |
+| [`soft/test_sujet/leds_boutons_sujet.c`](soft/test_sujet/leds_boutons_sujet.c) | Programme C du sujet, adapté au projet (même structure : pointeurs sur les PIO, `switch`) |
 | [`soft/test_compteur/compteur.c`](soft/test_compteur/compteur.c) | Programme C du compteur (projet `test_compteur`, modèle *Hello World Small*) |
 | [`schemas/schema_sopc_compteur.png`](schemas/schema_sopc_compteur.png) | Schéma bloc du SOPC avec les noms réels des ports (aussi en `.svg`) |
 | [`captures/platform_designer_address_map.png`](captures/platform_designer_address_map.png) | Carte des adresses du système `mon_sopc` (Platform Designer, onglet *Address Map*) |
@@ -196,7 +197,21 @@ L'inversion `~boutons` est nécessaire parce que les boutons sont **actifs à 0*
 
 Le programme a été vérifié sur PC (gcc, faux registres PIO) pour les 4 combinaisons de boutons.
 
-### 2.3 Le programme `compteur.c`
+### 2.3 Le programme du sujet, adapté au projet
+
+[`leds_boutons_sujet.c`](soft/test_sujet/leds_boutons_sujet.c) reprend le programme donné dans le sujet, avec sa structure (pointeurs `boutons` et `leds` sur les adresses des PIO, lecture une fois par seconde, `switch` sur `a`). Trois modifications le font fonctionner sur notre projet *Hello World Small* :
+
+| Programme du sujet | Version adaptée | Raison |
+|---|---|---|
+| `#include <stdio.h>` et `printf("boutons = %d \n", a)` | `alt_printf("boutons = %x\n", a)` | `printf` est trop gros pour les 20 ko de RAM avec ce modèle (voir l'erreur *onchip_ram overflowed*). `alt_printf` ne connaît pas `%d` ; `a` valant 0 à 3, `%x` affiche la même chose. |
+| `#define leds (unsigned int*) LEDS_BASE` | `(volatile unsigned int *) LEDS_BASE` | `volatile` oblige le compilateur à réellement lire et écrire le PIO à chaque accès. |
+| — | `*leds = 0;` avant la boucle | LEDs éteintes au démarrage. |
+
+`*leds = *leds + 1` fonctionne parce qu'une lecture du registre de données d'un PIO en sortie renvoie la valeur présente sur ses sorties. Comme le PIO ne fait que 8 bits, 255 + 1 revient à 0. Les boutons ne sont lus qu'une fois par seconde, après `usleep(1000000)` : il faut garder un bouton appuyé au moins 1 s pour que l'action soit prise en compte. C'est ce que corrige `compteur.c` (2.4), qui lit les boutons toutes les 10 ms.
+
+Vérifié sur PC (gcc, faux registres) sur 11 secondes simulées : comptage, blocage par KEY0, remise à 0 par KEY1 puis par les deux boutons.
+
+### 2.4 Le programme `compteur.c`
 
 ```c
 a = IORD_ALTERA_AVALON_PIO_DATA(BOUTONS_BASE) & 3;   // lecture des 2 boutons
@@ -235,7 +250,7 @@ Les rebonds des boutons ne gênent pas : les KEY de la DE10-Nano sont déjà fil
 
 Le programme a été vérifié avant le test sur carte : compilé sur PC avec `gcc`, avec de fausses versions de `system.h` et des registres PIO, et un scénario de boutons sur 268 s simulées (comptage, blocage par KEY0, remise à 0 par KEY1 puis par les deux boutons, passage de 255 à 0). Les 15 vérifications sont correctes.
 
-### 2.4 Exécution et débogage
+### 2.5 Exécution et débogage
 
 1. Programmer d'abord le FPGA avec `sopc_compteur.sof` (1.6).
 2. Clic droit sur le projet (`test_boutons`, puis `test_compteur`) > **Run As > Nios II Hardware**. Si l'onglet *Target Connection* ne trouve pas le processeur : *Refresh Connections*. Le programme est téléchargé dans la RAM on-chip puis lancé ; la console *Nios II Console* affiche les messages du JTAG UART.
