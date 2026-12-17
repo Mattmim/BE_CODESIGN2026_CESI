@@ -18,7 +18,7 @@
 | `config` | 0 / +0 | b2 = `start_stop`, b1 = `continu`, b0 = `raz_n` |
 | `compas` | 1 / +4 | b9 = `data_valid`, b8..b0 = `data_compas` |
 
-*État : VHDL, testbenchs (simulés avec GHDL), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Reste à faire : simulation ModelSim, intégration dans Platform Designer, compilation, test sur carte (tableaux à compléter).*
+*État : VHDL, testbenchs (simulés avec GHDL), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous). Reste à faire : simulation ModelSim, génération et compilation, test sur carte (tableaux à compléter).*
 
 ## Fichiers
 
@@ -178,6 +178,23 @@ IP Catalog > **New…**, comme pour `avalon_pwm` :
 2. Connexions : `clk_0.clk` → `clock` ; `clk_0.clk_reset` et `cpu.debug_reset_request` → `reset` ; `cpu.data_master` → `avalon_slave_0`.
 3. Colonne *Export* de `avalon_compas_0.conduit_end` : taper **`compas`** (et non le nom proposé, voir l'erreur 12002 de la partie 3). Ports générés : `compas_in_pwm` et `compas_out_1s`.
 4. *Assign Base Addresses*, 0 erreur, File > Save, **Generate HDL**. Vérifier dans `mon_sopc/mon_sopc_inst.vhd` les ports `compas_in_pwm`, `compas_out_1s` et `pwm_export`. Relever l'*Address Map*.
+
+Address Map relevé (17/12) :
+
+![Address Map avec avalon_compas_0](captures/platform_designer_address_map.png)
+
+| Composant | Adresses | Avant le BE (partie 3) |
+|---|---|---|
+| `avalon_compas_0.avalon_slave_0` | 0x11000 - 0x1100F (config 0x11000, compas 0x11004) | absent |
+| `leds.s1` | 0x11010 - 0x1101F | 0x11010 |
+| `boutons.s1` | 0x11020 - 0x1102F | 0x11020 |
+| `avalon_pwm_0.avalon_slave_0_1` | 0x11030 - 0x1103F | **0x11000** |
+| `sysid.control_slave` | 0x11040 - 0x11047 | 0x11030 |
+| `jtag_uart.avalon_jtag_slave` | 0x11048 - 0x1104F | 0x11038 |
+| `cpu.debug_mem_slave` | 0x10800 - 0x10FFF | inchangé |
+| `onchip_ram.s1` | 0x8000 - 0xCFFF | inchangé |
+
+`avalon_compas_0` a pris la place de `avalon_pwm_0` : les programmes utilisent les noms de `system.h` (`AVALON_PWM_0_BASE`, `AVALON_COMPAS_0_BASE`…), il suffit donc de **regénérer le BSP**, aucune adresse n'est écrite en dur.
 
 ### Quartus
 
