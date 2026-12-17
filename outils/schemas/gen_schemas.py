@@ -370,7 +370,165 @@ def ex6():
     s.save(f"{OUT}/06_SOPC_compteur/schemas/schema_sopc_compteur.svg")
 
 
+# --------------------------------------------------------------------------
+# Partie 3 : composant proprietaire avalon_pwm
+# --------------------------------------------------------------------------
+MONO = "'DejaVu Sans Mono', 'Courier New', monospace"
+
+
+def fleche_double(s, x1, y1, x2, y2, color=NOIR, width=2.2):
+    s.add(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="{width}" '
+          f'marker-start="url(#fl)" marker-end="url(#fl)"/>')
+
+
+def ex7_composant():
+    W, TOP = 1560, 150
+    BOX_X, BOX_W, BOX_H = 440, 790, 440
+    H = TOP + BOX_H + 40 + 22 * 3 + 10
+    s = Svg(W, H)
+    titre(s, "Partie 3 : composant propriétaire avalon_pwm (esclave Avalon-MM)")
+    entite(s, BOX_X, TOP, BOX_W, BOX_H, "avalon_pwm", "src/avalon_pwm.vhd · instance avalon_pwm_0 dans mon_sopc")
+    ys = {"address": TOP + 55, "writedata": TOP + 120, "chipselect": TOP + 185, "write_n": TOP + 250, "readdata": TOP + 315}
+    entree(s, ys["address"], BOX_X, "address[1..0]", "mot 0, 1 ou 2", 2)
+    entree(s, ys["writedata"], BOX_X, "writedata[31..0]", "donnée écrite par le Nios II", 32)
+    entree(s, ys["chipselect"], BOX_X, "chipselect", "composant sélectionné", None)
+    entree(s, ys["write_n"], BOX_X, "write_n", "écriture, active à 0", None)
+    y_rd = ys["readdata"]
+    s.line(BOX_X, y_rd, X_DEP, y_rd)
+    s.text(X_DEP + 4, y_rd - 9, "readdata[31..0]", size=19, weight="bold")
+    s.text(X_DEP + 4, y_rd + 21, "relecture des registres", size=14, fill=GRIS)
+    bus_marque(s, BOX_X - 45, y_rd, 32)
+    y_clk, y_rst = TOP + 375, TOP + 415
+    horloge(s, TOP - 5, y_clk, BOX_X, note="clk_0 · 50 MHz")
+    entree(s, y_rst, BOX_X, "reset_n", "reset actif bas", None)
+    # sous-blocs
+    yb, hb = TOP + 30, 310
+    xi, wi = BOX_X + 50, 175
+    xr, wr = BOX_X + 300, 200
+    xf, wf = BOX_X + 575, 175
+    s.bloc(xi, yb, wi, hb, [("Interface", ""), ("bus Avalon", ""), ("", ""), ("process_write", "jaune"), ("process_read", "jaune")])
+    s.rect(xr, yb, wr, hb, fill=BLEU, stroke=BLEU_FONCE, width=2, rx=8)
+    s.text(xr + wr / 2, yb + 30, "Registres", size=18, anchor="middle", weight="bold", fill="#fff")
+    regs = [("freq", "adresse +0 · 32 bits"), ("duty", "adresse +4 · 32 bits"), ("control", "adresse +8 · 2 bits")]
+    yr = []
+    for i, (n, note) in enumerate(regs):
+        y = yb + 55 + i * 82
+        s.rect(xr + 18, y, wr - 36, 62, fill="#fff", stroke=BLEU_FONCE, width=1.5, rx=4)
+        s.text(xr + wr / 2, y + 27, n, size=18, anchor="middle", weight="bold", fill=BLEU_FONCE, family=MONO)
+        s.text(xr + wr / 2, y + 49, note, size=12, anchor="middle", fill=GRIS)
+        yr.append(y + 31)
+    s.bloc(xf, yb, wf, hb, [("Partie", ""), ("fonctionnelle", ""), ("", ""), ("compteur 0 → freq", "jaune"), ("compare à duty", "jaune")])
+    for y in yr:
+        fleche_double(s, xi + wi, y, xr + 18, y)
+        s.line(xr + wr - 18, y, xf, y)
+    y_out = yb + hb / 2
+    s.line(xf + wf, y_out, BOX_X + BOX_W, y_out, arrow=False)
+    sortie(s, y_out, BOX_X + BOX_W, "out_pwm", "exportée : pwm_export", None, longueur=120)
+    s.text(BOX_X + BOX_W / 2, TOP + BOX_H - 16, "clk et reset_n sont reliés à tous les process synchrones",
+           size=13, anchor="middle", fill=GRIS, style="italic")
+    pied(s, ["À gauche : signaux du bus Avalon, reconnus par Platform Designer grâce à leur nom (même découpage que le synoptique du sujet).",
+             "Période = (freq + 1) cycles de 20 ns ; sortie à 1 pendant duty cycles ; control : bit 0 = marche, bit 1 = comptage.",
+             "Exemple : freq = 1023, duty = 512, control = 3 → 48,83 kHz, rapport cyclique 50 %."])
+    s.save(f"{OUT}/07_PWM_avalon/schemas/schema_avalon_pwm.svg")
+
+
+def ex7_sopc():
+    W, TOP = 1960, 150
+    BOX_X, BOX_W = 400, 1220
+    IX, IW, IY = BOX_X + 175, 880, TOP + 70
+    hb, wb = 100, 185
+    xs = [IX + 30, IX + 240, IX + 450, IX + 665]
+    y_haut = IY + 40
+    y_bus = y_haut + hb + 60
+    y_bas = y_bus + 50
+    IH = y_bas + hb + 50 - IY
+    BOX_H = IY + IH + 40 - TOP
+    y_pc = TOP + BOX_H + 45
+    H = y_pc + 62 + 35 + 22 * 3 + 18
+    s = Svg(W, H)
+    titre(s, "Partie 3 : SOPC sopc_pwm (mon_sopc + composant avalon_pwm)")
+    entite(s, BOX_X, TOP, BOX_W, BOX_H, "sopc_pwm", "top-level : sopc_pwm.vhd")
+    s.rect(IX, IY, IW, IH, fill="#f5f8fd", stroke=BLEU_FONCE, width=2, rx=6, dash="8,5")
+    s.text(IX + 4, IY - 10, "u0 : mon_sopc", size=18, weight="bold", fill=BLEU_FONCE, family=MONO)
+    s.text(IX + IW, IY - 10, "système Platform Designer (mon_sopc.qsys)", size=13, anchor="end", fill=GRIS, style="italic")
+
+    def port_g(y, nom):
+        s.text(IX - 8, y - 8, nom, size=14, anchor="end", weight="bold", fill=BLEU_FONCE, family=MONO)
+
+    def port_d(y, nom):
+        s.text(IX + IW + 8, y - 8, nom, size=14, weight="bold", fill=BLEU_FONCE, family=MONO)
+
+    y_clk, y_rst = y_haut + 25, y_haut + 75
+    r, y_c = 30, TOP - 5
+    s.add(f'<circle cx="{X_CLK}" cy="{y_c}" r="{r}" fill="#fff" stroke="{NOIR}" stroke-width="2.5"/>')
+    s.add(f'<circle cx="{X_CLK}" cy="{y_c}" r="{r + 5}" fill="none" stroke="{NOIR}" stroke-width="1.2" opacity="0.5"/>')
+    s.text(X_CLK, y_c + 7, "clk", size=20, anchor="middle", weight="bold")
+    s.text(X_CLK, y_c - r - 14, "FPGA_CLK1_50 · 50 MHz", size=14, anchor="middle", fill=GRIS)
+    s.path(f"M {X_CLK},{y_c + r} L {X_CLK},{y_clk} L {IX},{y_clk}")
+    s.path(f"M {IX},{y_clk - 9} L {IX + 14},{y_clk} L {IX},{y_clk + 9}", arrow=False, width=2)
+    port_g(y_clk, "clk_clk")
+    s.text(BOX_X + 14, y_rst + 6, "'1'", size=17, weight="bold")
+    s.line(BOX_X + 44, y_rst, IX, y_rst)
+    port_g(y_rst, "reset_reset_n")
+    s.text(BOX_X + 12, y_rst + 28, "reset inactif", size=12, fill=GRIS, style="italic")
+    s.text(BOX_X + 12, y_rst + 44, "(les 2 KEY sont pris)", size=12, fill=GRIS, style="italic")
+    # composants
+    s.bloc(xs[0], y_haut, wb, hb, [("cpu", ""), ("Nios II/e", "jaune"), ("CPU 32 bits économique", "")])
+    s.bloc(xs[1], y_haut, wb, hb, [("onchip_ram", ""), ("20 ko", "jaune"), ("reset + exception vector", "")])
+    s.bloc(xs[2], y_haut, wb, hb, [("sysid", ""), ("System ID", ""), ("identifiant du système", "")])
+    s.bloc(xs[3], y_haut, wb, hb, [("leds", ""), ("PIO 8 bits", "jaune"), ("sortie", "")])
+    s.bloc(xs[0], y_bas, wb, hb, [("boutons", ""), ("PIO 2 bits", "jaune"), ("entrée", "")])
+    s.bloc(xs[1], y_bas, wb, hb, [("jtag_uart", ""), ("IRQ 16", "jaune"), ("liaison avec le PC", "")])
+    # composant proprietaire, mis en evidence
+    xp = xs[3]
+    s.rect(xp - 6, y_bas - 6, wb + 12, hb + 12, fill="none", stroke=JAUNE, width=3, rx=11)
+    s.bloc(xp, y_bas, wb, hb, [("avalon_pwm_0", ""), ("composant propriétaire", "jaune"), ("freq · duty · control", "")])
+    s.rect(xs[0], y_bus - 12, xs[3] + wb - xs[0], 24, fill="#c9d9ee", stroke=BLEU_FONCE, width=1.5, rx=5)
+    for x in xs:
+        s.line(x + wb / 2, y_haut + hb, x + wb / 2, y_bus - 12, arrow=False, color=BLEU_FONCE, width=3)
+    for x in (xs[0], xs[1], xs[3]):
+        s.line(x + wb / 2, y_bus + 12, x + wb / 2, y_bas, arrow=False, color=BLEU_FONCE, width=3)
+    s.text((xs[1] + xs[2] + wb) / 2, y_bus + 5, "bus Avalon-MM", size=13, anchor="middle", weight="bold", fill=BLEU_FONCE)
+    s.text(IX + 14, IY + IH - 28, "clk_0 (50 MHz) : horloge et reset", size=13, fill=GRIS, style="italic")
+    s.text(IX + 14, IY + IH - 11, "distribués à tous les composants", size=13, fill=GRIS, style="italic")
+    # boutons
+    y_io = y_bas + hb / 2
+    s.line(X_DEP, y_io, xs[0], y_io)
+    s.text(X_DEP + 4, y_io - 9, "boutons[1..0]", size=19, weight="bold")
+    s.text(X_DEP + 4, y_io + 21, "KEY1, KEY0 · actifs bas", size=14, fill=GRIS)
+    bus_marque(s, BOX_X + 26, y_io, 2)
+    port_g(y_io, "boutons_export")
+    # leds[6..0]
+    y_l = y_haut + hb / 2
+    s.line(xs[3] + wb, y_l, BOX_X + BOX_W, y_l, arrow=False)
+    port_d(y_l, "leds_export")
+    s.text(IX + IW + 8, y_l + 20, "bit 7 non relié", size=12, fill=GRIS, style="italic")
+    bus_marque(s, BOX_X + BOX_W - 22, y_l, 7)
+    sortie(s, y_l, BOX_X + BOX_W, "leds[6..0]", "LED6..LED0", None, longueur=110)
+    # pwm -> LED7 et GPIO_0[0]
+    xj = BOX_X + BOX_W - 40
+    s.line(xp + wb, y_io, xj, y_io, arrow=False)
+    port_d(y_io, "pwm_export")
+    s.add(f'<circle cx="{xj}" cy="{y_io}" r="5" fill="{NOIR}"/>')
+    for dy, nom, note in ((-30, "leds[7]", "LED7 : luminosité"), (30, "gpio_pwm", "GPIO_0[0] · JP1 broche 1")):
+        s.path(f"M {xj},{y_io} L {xj},{y_io + dy} L {BOX_X + BOX_W},{y_io + dy}", arrow=False)
+        sortie(s, y_io + dy, BOX_X + BOX_W, nom, note, None, longueur=110)
+    # PC hote
+    xjt = xs[1] + wb / 2
+    s.line(xjt, y_bas + hb, xjt, y_pc, arrow=True, dash="7,5")
+    s.add(f'<polygon points="{xjt - 5.5},{y_bas + hb + 9} {xjt},{y_bas + hb} {xjt + 5.5},{y_bas + hb + 9}" fill="{NOIR}"/>')
+    s.rect(xjt - 200, y_pc, 400, 62, fill=BLEU_CLAIR, stroke=BLEU_FONCE, width=2, rx=8)
+    s.text(xjt, y_pc + 26, "PC hôte : Nios II SBT (projet test_pwm)", size=16, anchor="middle", weight="bold", fill=BLEU_FONCE)
+    s.text(xjt, y_pc + 48, "câble USB-Blaster II (JTAG) : téléchargement, console, debug", size=13, anchor="middle", fill=GRIS)
+    pied(s, [NOTE_PIED + " En bleu, police fixe : noms des ports générés par Platform Designer.",
+             "Encadré orange : le composant ajouté à mon_sopc dans la partie 3. Le Nios II écrit freq, duty et control (AVALON_PWM_0_BASE + 0, + 4, + 8).",
+             "Programme test_pwm : KEY1 → rapport cyclique + 1/8, KEY0 → − 1/8, les deux → mode lent (1 Hz) ou rapide (48,83 kHz)."])
+    s.save(f"{OUT}/07_PWM_avalon/schemas/schema_sopc_pwm.svg")
+
+
 ex3()
 ex5()
 ex6()
+ex7_composant()
+ex7_sopc()
 print("ok")
