@@ -257,7 +257,7 @@ Compilation réussie le 17/12 à 14:12 (top-level `sopc_be`, Quartus 18.1 Lite, 
 | DSP, PLL | 0 | 0 |
 | Timing `clk` (*Slow 1100mV 100C*, setup) | Fmax 110,53 MHz | marge de **10,77 ns** sur 20 ns (≈ 108 MHz), aucune violation (TNS = 0) |
 
-Les deux composants ajoutent environ 180 ALM et 270 registres : 99 bascules pour `avalon_pwm` (partie 3), et pour `avalon_compas` les compteurs `cpt_1s` (26 bits), `prediv` (13 bits) et `nb_pas` (9 bits), le cap (9 bits), `config` (3 bits), les bascules de synchronisation et la machine à états.
+Par rapport à l'exercice 6 : + 182 ALM et + 267 registres. Environ 99 bascules viennent d'`avalon_pwm` (partie 3) et environ 70 d'`avalon_compas` (compteurs `cpt_1s` 26 bits, `prediv` 13 bits, `nb_pas` 9 bits, cap 9 bits, `config` 3 bits, bascules de synchronisation, machine à états) ; le reste vient de l'interconnexion Avalon générée par Platform Designer pour les deux esclaves en plus (décodage d'adresses, adaptateurs).
 
 ### Liaison boussole simulée → entrée cap
 
