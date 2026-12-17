@@ -10,7 +10,7 @@ Platform Designer ne propose que des composants génériques (processeur, mémoi
 
 L'autre méthode (citée par le sujet) consiste à décrire le composant en VHDL hors du système et à le relier au Nios II par des PIO : simple, mais il faut un PIO par signal, ce qui devient lourd quand le composant a beaucoup d'entrées et de sorties. Avec l'interface Avalon, le composant est directement un périphérique du processeur, à une adresse, comme les PIO.
 
-*État : code VHDL, testbenchs (simulés avec GHDL), top-level, broches et programmes C (vérifiés sur PC) prêts. Composant `avalon_pwm` créé dans le Component Editor et ajouté à `mon_sopc` (adresse 0x11000, 17/12/2026). Il reste la génération, la compilation, la simulation ModelSim (captures) et le test sur carte (tableaux à compléter).*
+*État : code VHDL, testbenchs (simulés avec GHDL), top-level, broches et programmes C (vérifiés sur PC) prêts. Composant `avalon_pwm` créé dans le Component Editor et ajouté à `mon_sopc` (adresse 0x11000, 17/12/2026). Système généré, compilé et programmé ; le programme du sujet tourne sur la carte et relit les registres. Il reste l'observation de LED7, le programme avec les boutons, les ressources de compilation et la simulation ModelSim (tableaux à compléter).*
 
 ## Fichiers
 
@@ -30,6 +30,7 @@ L'autre méthode (citée par le sujet) consiste à décrire le composant en VHDL
 | [`captures/component_editor_erreur_out_pwm.png`](captures/component_editor_erreur_out_pwm.png) | Component Editor avant correction : `out_pwm` dans `avalon_slave_0` (erreurs *writeresponsevalid* et *associated reset*) |
 | [`captures/component_editor_signaux_corriges.png`](captures/component_editor_signaux_corriges.png) | Component Editor corrigé : les 4 interfaces `avalon_slave_0`, `clock`, `conduit_end`, `reset` |
 | [`captures/platform_designer_address_map.png`](captures/platform_designer_address_map.png) | Carte des adresses de `mon_sopc` avec `avalon_pwm_0` |
+| [`captures/console_pwm_sujet.png`](captures/console_pwm_sujet.png) | Console Nios II du programme du sujet : registres relus |
 | `captures/` | Simulations ModelSim, oscilloscope *(à ajouter)* |
 
 ## Schémas
@@ -310,9 +311,13 @@ Comme pour les exercices précédents : compiler `src/pwm.vhd` et `tb/TB_pwm.vhd
 
 | Essai | Attendu | Observé |
 |---|---|---|
-| Console Nios II | `Test du composant avalon_pwm`, puis `freq = 0x400`, `duty = 0x200`, `control = 0x3` | *à compléter* |
+| Console Nios II | `Test du composant avalon_pwm`, puis `freq = 0x400`, `duty = 0x200`, `control = 0x3` | **Conforme** (17/12/2026) : les 3 registres sont relus avec les valeurs écrites, l'écriture et la lecture par le bus Avalon fonctionnent ([capture](captures/console_pwm_sujet.png)) |
 | LED7 | allumée à mi-luminosité | *à compléter* |
 | Oscilloscope sur GPIO_0[0] | période 20,50 µs (48,78 kHz), à 1 pendant 10,24 µs | *à compléter* |
+
+Console Nios II du programme `test_pwm_sujet` (projet `hello_world_small` réutilisé, BSP regénéré) :
+
+![Console Nios II : relecture des registres](captures/console_pwm_sujet.png)
 
 ### Programme `test_pwm`
 
