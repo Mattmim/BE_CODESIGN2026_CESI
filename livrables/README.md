@@ -18,7 +18,7 @@ Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), 
 | 5. Compteur incrémenté par bouton avec anti-rebond 20 ms | [`05_Compteur_antirebond`](05_Compteur_antirebond/) | Code et testbench écrits ; simulation et test carte à faire |
 | 6. SOPC Nios II `sopc_compteur` + programme C | [`06_SOPC_compteur`](06_SOPC_compteur/) | Préparé : guide Platform Designer, top-level, broches et programme C (vérifié sur PC) ; réalisation dans Quartus et test sur carte à faire |
 | Partie 3. Composant propriétaire `avalon_pwm` (générateur PWM) intégré au SOPC | [`07_PWM_avalon`](07_PWM_avalon/) | Testé sur carte : registres relus, PWM mesurée à l'oscilloscope (48,776 kHz, 50 %) ; programme avec boutons et ModelSim à faire |
-| BE. Acquisition du cap (boussole CMPS03 simulée par la PWM de la partie 3) : `gestion_compas` + `avalon_compas` | [`08_BE_compas`](08_BE_compas/) | Préparé : VHDL et testbenchs (simulés avec GHDL), top-level, guide Platform Designer, 2 programmes C (vérifiés sur PC) ; composant ajouté à `mon_sopc`, compilation et test sur carte à faire |
+| BE. Acquisition du cap (boussole CMPS03 simulée par la PWM de la partie 3) : `gestion_compas` + `avalon_compas` | [`08_BE_compas`](08_BE_compas/) | Simulé (GHDL, et ModelSim pour `TB_gestion_compas`), composant ajouté à `mon_sopc`, compilé ; test sur carte à faire |
 
 ## Schémas des exercices
 

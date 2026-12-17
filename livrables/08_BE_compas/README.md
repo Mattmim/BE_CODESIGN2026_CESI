@@ -20,7 +20,7 @@
 | `config` | 0 / +0 | b2 = `start_stop`, b1 = `continu`, b0 = `raz_n` |
 | `compas` | 1 / +4 | b9 = `data_valid`, b8..b0 = `data_compas` |
 
-*État : VHDL, testbenchs (simulés avec GHDL, y compris la chaîne PWM → mesure avec le signal de la datasheet), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous), système généré et projet compilé (ressources dans la partie Quartus). Reste à faire : BSP et test sur carte, simulation ModelSim (tableaux à compléter).*
+*État : VHDL, testbenchs (simulés avec GHDL et `TB_gestion_compas` avec ModelSim, y compris la chaîne PWM → mesure avec le signal de la datasheet), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous), système généré et projet compilé (ressources dans la partie Quartus). Reste à faire : test sur carte, simulation ModelSim de `TB_avalon_compas` (tableaux à compléter).*
 
 ## Fichiers
 
@@ -183,6 +183,24 @@ Résultats obtenus avec GHDL (à retrouver dans ModelSim) :
 | 2100 µs | retour en continu, cap simulé 0 | top de 2500 µs → **0** et `data_valid` = 1 à 2539,67 µs |
 
 Le cap apparaît 70 ns (3,5 cycles) après la fin de l'impulsion : 2 bascules de synchronisation, puis `etat3` → `etat4` → mémorisation.
+
+**Simulation ModelSim (Matteo, 17/12)** : `do sim_gestion_compas.do`, run 2800 us.
+
+![Simulation ModelSim de TB_gestion_compas](captures/modelsim_TB_gestion_compas.png)
+
+| Ce qu'on lit sur la capture | Attendu | Bilan |
+|---|---|---|
+| `top_1s` : 5 impulsions (500, 1000, 1500, 2000, 2500 µs) | une par « seconde » de 500 µs | conforme |
+| `front_montant` à chaque début d'impulsion de la boussole, ignoré en etat1 | la mesure ne part qu'au front qui suit le déclenchement | conforme |
+| Continu, cap 90 : etat1 → 2 → 3 → 4 → 1 après le top de 500 µs, `nb_pas` = 100, **`data_compas` = 90**, `data_valid` = 1 | 90 à 623 µs | conforme |
+| Cap 270 : mesure après le top de 1000 µs, `nb_pas` = 280, **270** | 270 à 1181 µs | conforme |
+| `continu` = 0 à 1250 µs, cap 45 : rien au top de 1500 µs | pas de mesure sans `start_stop` | conforme |
+| `start_stop` = 1 à 1350 µs : `data_valid` tombe à 0, `nb_pas` = 55, **45**, `data_valid` = 1 | 45 à 1463 µs | conforme |
+| `start_stop` = 0 à 1650 µs | `data_valid` = 0 | conforme |
+| Cap 359, `start_stop` = 1 à 1750 µs : etat2 dure jusqu'au front suivant, `nb_pas` = 369, **359** | impulsion commencée ignorée, 359 à 2011 µs | conforme |
+| `start_stop` = 0 à 2050 µs, puis continu et cap 0 | `data_valid` = 0, puis **0** et `data_valid` = 1 après le top de 2500 µs (`nb_pas` = 10) | conforme |
+
+Les résultats ModelSim sont identiques à ceux de GHDL. Mesures au curseur faites en zoomant : un tour de `prediv` (0 à 9) dure 200 ns entre deux fronts (fronts à 1 136 950 et 1 137 150 ns, `nb_pas` 60 → 61), soit 100 µs sur la carte ; l'écart de 10 entre `nb_pas` et `data_compas` est la 1 ms de décalage de la boussole.
 
 Vérifié aussi par un testbench provisoire (non livré) : impulsions décalées de ±4 cycles (40 % d'un pas) toujours mesurées au bon degré pour 0, 1, 17, 180, 358 et 359 ; impulsion de 600 pas rejetée, ancienne valeur gardée.
 
