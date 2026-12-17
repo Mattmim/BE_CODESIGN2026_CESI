@@ -16,7 +16,7 @@ Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), 
 | 3. Compteur 0 à 9 cadencé à 1 s | [`03_Compteur_0_9_1s`](03_Compteur_0_9_1s/) | Simulé ; test sur carte à faire |
 | 4. Machine à états `ex_mae` | [`04_MAE`](04_MAE/) | Simulé ; test sur carte à faire |
 | 5. Compteur incrémenté par bouton avec anti-rebond 20 ms | [`05_Compteur_antirebond`](05_Compteur_antirebond/) | Code et testbench écrits ; simulation et test carte à faire |
-| 6. SOPC Nios II `sopc_compteur` + programme C | [`06_SOPC_compteur`](06_SOPC_compteur/) | À faire (schéma prévisionnel seulement) |
+| 6. SOPC Nios II `sopc_compteur` + programme C | [`06_SOPC_compteur`](06_SOPC_compteur/) | Préparé : guide Platform Designer, top-level, broches et programme C (vérifié sur PC) ; réalisation dans Quartus et test sur carte à faire |
 
 ## Schémas des exercices
 
@@ -30,7 +30,7 @@ Chaque exercice a son schéma bloc, sur le modèle du schéma `ex_mae` donné au
 | 3. Compteur 0 à 9 à 1 s | [`schema_compteur_0_9_1s.png`](03_Compteur_0_9_1s/schemas/schema_compteur_0_9_1s.png) |
 | 4. MAE `ex_mae` | [`schema_ex_mae.png`](04_MAE/schemas/schema_ex_mae.png) |
 | 5. Anti-rebond | [`schema_compteur_antirebond.png`](05_Compteur_antirebond/schemas/schema_compteur_antirebond.png) (et la MAE : [`mae_antirebond.png`](05_Compteur_antirebond/schemas/mae_antirebond.png)) |
-| 6. SOPC `sopc_compteur` | [`schema_sopc_compteur.png`](06_SOPC_compteur/schemas/schema_sopc_compteur.png) (prévisionnel) |
+| 6. SOPC `sopc_compteur` | [`schema_sopc_compteur.png`](06_SOPC_compteur/schemas/schema_sopc_compteur.png) (avec les noms des ports générés par Platform Designer) |
 
 Les schémas sont générés par [`outils/schemas/gen_schemas.py`](../outils/schemas/gen_schemas.py) (SVG), puis convertis en PNG par [`outils/schemas/render.js`](../outils/schemas/render.js).
 
@@ -46,3 +46,4 @@ Pour les besoins de la simulation, les durées longues sont réduites par un par
 | 3. Compteur 0 à 9 à 1 s | `max` : temps de comptage | 50 000 000 cycles = 1 s | 5 cycles = 100 ns |
 | 4. MAE `ex_mae` | aucun | transitions sur les fronts de 20 ns | identique (pas de réduction) |
 | 5. Anti-rebond | `duree` : temps d'appui minimum | 1 000 000 cycles = 20 ms | 5 cycles = 100 ns (appui valide en simulation) ; un second testbench utilise les 20 ms réels |
+| 6. SOPC `sopc_compteur` | période de comptage du programme C | 100 × `usleep(10000)` = 1 s | pas de simulation ModelSim (facultative dans le sujet) : test direct sur carte |

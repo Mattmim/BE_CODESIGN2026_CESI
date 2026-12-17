@@ -290,54 +290,83 @@ def ex5():
 # Exercice 6 : SOPC Nios II
 # --------------------------------------------------------------------------
 def ex6():
-    W, TOP = 1440, 140
-    BOX_X, BOX_W, BOX_H = 400, 800, 440
-    H = TOP + BOX_H + 150 + 22 * 3 + 10
+    W, TOP = 1680, 150
+    BOX_X, BOX_W = 400, 1000
+    IX, IW, IY = BOX_X + 175, 650, TOP + 70           # systeme mon_sopc (instance u0)
+    hb, wb = 100, 190
+    xs = [IX + 30, IX + 230, IX + 430]
+    y_haut = IY + 40
+    y_bus = y_haut + hb + 60
+    y_bas = y_bus + 50
+    IH = y_bas + hb + 50 - IY
+    BOX_H = IY + IH + 40 - TOP
+    y_pc = TOP + BOX_H + 45
+    H = y_pc + 62 + 35 + 22 * 3 + 18
+    MONO = "'DejaVu Sans Mono', 'Courier New', monospace"
     s = Svg(W, H)
     titre(s, "Exercice 6 : SOPC sopc_compteur (Nios II, Platform Designer)")
-    entite(s, BOX_X, TOP, BOX_W, BOX_H, "sopc_compteur", "système Platform Designer instancié dans sopc_compteur.bdf")
-    entree(s, TOP + 60, BOX_X, "reset_n", "actif bas · VCC ou un SW")
-    horloge(s, TOP - 5, TOP + 130, BOX_X)
+    entite(s, BOX_X, TOP, BOX_W, BOX_H, "sopc_compteur", "top-level : sopc_compteur.vhd (ou sopc_compteur.bdf)")
+    # systeme genere par Platform Designer
+    s.rect(IX, IY, IW, IH, fill="#f5f8fd", stroke=BLEU_FONCE, width=2, rx=6, dash="8,5")
+    s.text(IX + 4, IY - 10, "u0 : mon_sopc", size=18, weight="bold", fill=BLEU_FONCE, family=MONO)
+    s.text(IX + IW, IY - 10, "système Platform Designer (mon_sopc.qsys)", size=13, anchor="end", fill=GRIS, style="italic")
+
+    def port_g(y, nom):   # nom de port de mon_sopc, cote gauche
+        s.text(IX - 8, y - 8, nom, size=14, anchor="end", weight="bold", fill=BLEU_FONCE, family=MONO)
+
+    # horloge
+    y_clk, y_rst = y_haut + 25, y_haut + 75
+    r, y_c = 30, TOP - 5
+    s.add(f'<circle cx="{X_CLK}" cy="{y_c}" r="{r}" fill="#fff" stroke="{NOIR}" stroke-width="2.5"/>')
+    s.add(f'<circle cx="{X_CLK}" cy="{y_c}" r="{r + 5}" fill="none" stroke="{NOIR}" stroke-width="1.2" opacity="0.5"/>')
+    s.text(X_CLK, y_c + 7, "clk", size=20, anchor="middle", weight="bold")
+    s.text(X_CLK, y_c - r - 14, "FPGA_CLK1_50 · 50 MHz", size=14, anchor="middle", fill=GRIS)
+    s.path(f"M {X_CLK},{y_c + r} L {X_CLK},{y_clk} L {IX},{y_clk}")
+    s.path(f"M {IX},{y_clk - 9} L {IX + 14},{y_clk} L {IX},{y_clk + 9}", arrow=False, width=2)
+    port_g(y_clk, "clk_clk")
+    # reset force a '1'
+    s.text(BOX_X + 14, y_rst + 6, "'1'", size=17, weight="bold")
+    s.line(BOX_X + 44, y_rst, IX, y_rst)
+    port_g(y_rst, "reset_reset_n")
+    s.text(BOX_X + 12, y_rst + 28, "reset inactif", size=12, fill=GRIS, style="italic")
+    s.text(BOX_X + 12, y_rst + 44, "(les 2 KEY sont pris)", size=12, fill=GRIS, style="italic")
     # composants
-    hb, wb = 100, 205
-    xs = [BOX_X + 50, BOX_X + 297, BOX_X + 545]
-    y_haut = TOP + 45
-    y_bus = TOP + 215
-    y_bas = TOP + 270
-    s.bloc(xs[0], y_haut, wb, hb, [("Nios II/e", ""), ("CPU 32 bits", ""), ("version économique", "")])
-    s.bloc(xs[1], y_haut, wb, hb, [("On-chip RAM", ""), ("20 ko", "jaune"), ("reset + exception vector", "")])
-    s.bloc(xs[2], y_haut, wb, hb, [("sysid", ""), ("identifiant", ""), ("du système", "")])
-    s.bloc(xs[0], y_bas, wb, hb, [("PIO BOUTONS", ""), ("2 bits", "jaune"), ("entrée", "")])
-    s.bloc(xs[1], y_bas, wb, hb, [("JTAG UART", ""), ("IRQ 16", "jaune"), ("liaison avec le PC", "")])
-    s.bloc(xs[2], y_bas, wb, hb, [("PIO LEDS", ""), ("8 bits", "jaune"), ("sortie", "")])
+    s.bloc(xs[0], y_haut, wb, hb, [("cpu", ""), ("Nios II/e", "jaune"), ("CPU 32 bits économique", "")])
+    s.bloc(xs[1], y_haut, wb, hb, [("onchip_ram", ""), ("20 ko (20 480 octets)", "jaune"), ("reset + exception vector", "")])
+    s.bloc(xs[2], y_haut, wb, hb, [("sysid", ""), ("System ID", ""), ("identifiant du système", "")])
+    s.bloc(xs[0], y_bas, wb, hb, [("boutons", ""), ("PIO 2 bits", "jaune"), ("entrée", "")])
+    s.bloc(xs[1], y_bas, wb, hb, [("jtag_uart", ""), ("IRQ 16", "jaune"), ("liaison avec le PC", "")])
+    s.bloc(xs[2], y_bas, wb, hb, [("leds", ""), ("PIO 8 bits", "jaune"), ("sortie", "")])
     # bus Avalon
     s.rect(xs[0], y_bus - 12, xs[2] + wb - xs[0], 24, fill="#c9d9ee", stroke=BLEU_FONCE, width=1.5, rx=5)
     for x in xs:
         s.line(x + wb / 2, y_haut + hb, x + wb / 2, y_bus - 12, arrow=False, color=BLEU_FONCE, width=3)
         s.line(x + wb / 2, y_bus + 12, x + wb / 2, y_bas, arrow=False, color=BLEU_FONCE, width=3)
     s.text((xs[0] + xs[1] + wb) / 2, y_bus + 5, "bus Avalon-MM", size=13, anchor="middle", weight="bold", fill=BLEU_FONCE)
-    # entrees / sorties de donnees
+    s.text(IX + 14, IY + IH - 28, "clk_0 (50 MHz) : horloge et reset", size=13, fill=GRIS, style="italic")
+    s.text(IX + 14, IY + IH - 11, "distribués à tous les composants", size=13, fill=GRIS, style="italic")
+    # boutons
     y_io = y_bas + hb / 2
     s.line(X_DEP, y_io, xs[0], y_io)
     s.text(X_DEP + 4, y_io - 9, "boutons[1..0]", size=19, weight="bold")
     s.text(X_DEP + 4, y_io + 21, "KEY1, KEY0 · actifs bas", size=14, fill=GRIS)
-    bus_marque(s, (BOX_X + xs[0]) / 2, y_io, 2)
+    bus_marque(s, BOX_X + 26, y_io, 2)
+    port_g(y_io, "boutons_export")
+    # leds
     s.line(xs[2] + wb, y_io, BOX_X + BOX_W, y_io, arrow=False)
-    bus_marque(s, (xs[2] + wb + BOX_X + BOX_W) / 2, y_io, 8)
+    s.text(IX + IW + 8, y_io - 8, "leds_export", size=14, weight="bold", fill=BLEU_FONCE, family=MONO)
+    bus_marque(s, BOX_X + BOX_W - 28, y_io, 8)
     sortie(s, y_io, BOX_X + BOX_W, "leds[7..0]", "LED7..LED0", None, longueur=110)
-    s.text(BOX_X + 20, TOP + BOX_H - 18, "clk et reset_n sont reliés à tous les composants",
-           size=13, fill=GRIS, style="italic")
     # PC hote
     xj = xs[1] + wb / 2
-    y_pc = TOP + BOX_H + 55
     s.line(xj, y_bas + hb, xj, y_pc, arrow=True, dash="7,5")
     s.add(f'<polygon points="{xj - 5.5},{y_bas + hb + 9} {xj},{y_bas + hb} {xj + 5.5},{y_bas + hb + 9}" fill="{NOIR}"/>')
-    s.rect(xj - 190, y_pc, 380, 62, fill=BLEU_CLAIR, stroke=BLEU_FONCE, width=2, rx=8)
-    s.text(xj, y_pc + 26, "PC hôte : Nios II SBT (programme C)", size=16, anchor="middle", weight="bold", fill=BLEU_FONCE)
-    s.text(xj, y_pc + 48, "câble USB-Blaster (JTAG) : téléchargement, printf, debug", size=13, anchor="middle", fill=GRIS)
-    pied(s, [NOTE_PIED + " Schéma prévisionnel : l'exercice 6 n'est pas encore réalisé.",
-             "Programme C du sujet : aucun bouton appuyé → leds + 1 chaque seconde ; KEY0 appuyé → comptage bloqué ; KEY1 appuyé → remise à 0.",
-             "Les noms réels des ports viendront de Platform Designer (par exemple clk_clk, reset_reset_n, boutons_export, leds_export)."])
+    s.rect(xj - 200, y_pc, 400, 62, fill=BLEU_CLAIR, stroke=BLEU_FONCE, width=2, rx=8)
+    s.text(xj, y_pc + 26, "PC hôte : Nios II SBT (projet test_compteur)", size=16, anchor="middle", weight="bold", fill=BLEU_FONCE)
+    s.text(xj, y_pc + 48, "câble USB-Blaster II (JTAG) : téléchargement, console, debug", size=13, anchor="middle", fill=GRIS)
+    pied(s, [NOTE_PIED + " En bleu, police fixe : noms des ports générés par Platform Designer.",
+             "Programme C : aucun bouton appuyé → compteur + 1 chaque seconde ; KEY0 appuyé → comptage bloqué ; KEY1 appuyé → remise à 0.",
+             "Les noms dans les blocs (cpu, onchip_ram, boutons, leds…) sont les noms des composants dans Platform Designer : system.h en tire BOUTONS_BASE et LEDS_BASE."])
     s.save(f"{OUT}/06_SOPC_compteur/schemas/schema_sopc_compteur.svg")
 
 
