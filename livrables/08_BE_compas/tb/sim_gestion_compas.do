@@ -16,7 +16,9 @@ add wave /tb_gestion_compas/in_pwm_compas
 add wave -divider MAE
 add wave /tb_gestion_compas/i1/top_1s /tb_gestion_compas/i1/front_montant
 add wave /tb_gestion_compas/i1/ep
-add wave -radix unsigned /tb_gestion_compas/i1/etat /tb_gestion_compas/i1/nb_pas
+add wave -radix unsigned /tb_gestion_compas/i1/etat
+# pre-diviseur 100 us (10 kHz) : 0 a N_100US-1 = 9 en simulation (200 ns), nb_pas + 1 a chaque tour
+add wave -radix unsigned /tb_gestion_compas/i1/prediv /tb_gestion_compas/i1/nb_pas
 # sorties
 add wave -divider Sorties
 add wave /tb_gestion_compas/out_1s /tb_gestion_compas/data_valid
