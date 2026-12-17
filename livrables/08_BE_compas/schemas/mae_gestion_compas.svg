@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="760" viewBox="0 0 1300 760" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+  </defs>
+  <rect width="1300" height="760" fill="#fff"/>
+  <text x="650.0" y="38" font-size="22" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">BE : machine à états de gestion_compas</text>
+  <circle cx="260" cy="230" r="70" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2.5"/>
+  <text x="260" y="226" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff" font-family="'DejaVu Sans Mono', 'Courier New', monospace">etat1</text>
+  <text x="260" y="250" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">attente</text>
+  <circle cx="1040" cy="230" r="70" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2.5"/>
+  <text x="1040" y="226" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff" font-family="'DejaVu Sans Mono', 'Courier New', monospace">etat2</text>
+  <text x="1040" y="250" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">attente front</text>
+  <text x="1040" y="146" font-size="13" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">prediv = N/2, nb_pas = 0</text>
+  <circle cx="1040" cy="560" r="70" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2.5"/>
+  <text x="1040" y="556" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff" font-family="'DejaVu Sans Mono', 'Courier New', monospace">etat3</text>
+  <text x="1040" y="580" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">mesure</text>
+  <text x="1040" y="656" font-size="13" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">nb_pas + 1 tous les 100 µs</text>
+  <circle cx="260" cy="560" r="70" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2.5"/>
+  <text x="260" y="556" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff" font-family="'DejaVu Sans Mono', 'Courier New', monospace">etat4</text>
+  <text x="260" y="580" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">fin</text>
+  <text x="260" y="656" font-size="13" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">cap mémorisé, data_valid = 1</text>
+  <line x1="80" y1="230" x2="190" y2="230" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="70" y="220" font-size="14" text-anchor="end" font-weight="bold" font-style="normal" fill="#222">raz_n = 0</text>
+  <line x1="330" y1="215" x2="970" y2="215" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="650" y="172" font-size="14" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">(continu = 1 et top_1s = 1)</text>
+  <text x="650" y="191" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#0d3b70">ou (continu = 0 et start_stop passe à 1)</text>
+  <path d="M 978,258 L 322,258" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="650" y="284" font-size="14" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">continu = 0 et start_stop = 0 (abandon)</text>
+  <line x1="1040" y1="300" x2="1040" y2="490" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="1060" y="390" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#0d3b70">front montant</text>
+  <text x="1060" y="409" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#0d3b70">de in_pwm_compas</text>
+  <line x1="970" y1="560" x2="330" y2="560" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="650" y="545" font-size="14" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">in_pwm_compas = 0 (fin de l'impulsion)</text>
+  <path d="M 988,513 L 312,277" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="800" y="333" font-size="14" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">abandon (continu = 0 et start_stop = 0)</text>
+  <text x="800" y="352" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#0d3b70">ou nb_pas = 511 (impulsion &gt; 51,1 ms)</text>
+  <line x1="260" y1="490" x2="260" y2="300" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="240" y="400" font-size="14" text-anchor="end" font-weight="bold" font-style="normal" fill="#0d3b70">toujours</text>
+  <text x="240" y="419" font-size="14" text-anchor="end" font-weight="normal" font-style="normal" fill="#0d3b70">(1 cycle)</text>
+  <text x="650.0" y="720" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">Sans condition vraie, la machine reste dans son état. data_valid est aussi remis à 0 quand start_stop passe à 0,</text>
+  <text x="650.0" y="742" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">et au départ d'une mesure monocoup. Le cap vaut nb_pas − 10 (borné entre 0 et 359).</text>
+</svg>

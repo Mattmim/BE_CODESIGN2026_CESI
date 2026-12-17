@@ -17,11 +17,12 @@ Un dossier par exercice, contenant le code VHDL (`src/`), le testbench (`tb/`), 
 | 4. Machine à états `ex_mae` | [`04_MAE`](04_MAE/) | Simulé ; test sur carte à faire |
 | 5. Compteur incrémenté par bouton avec anti-rebond 20 ms | [`05_Compteur_antirebond`](05_Compteur_antirebond/) | Code et testbench écrits ; simulation et test carte à faire |
 | 6. SOPC Nios II `sopc_compteur` + programme C | [`06_SOPC_compteur`](06_SOPC_compteur/) | Préparé : guide Platform Designer, top-level, broches et programme C (vérifié sur PC) ; réalisation dans Quartus et test sur carte à faire |
-| Partie 3. Composant propriétaire `avalon_pwm` (générateur PWM) intégré au SOPC | [`07_PWM_avalon`](07_PWM_avalon/) | Préparé : VHDL corrigé et testbenchs (simulés avec GHDL), guide Platform Designer, top-level, broches, 2 programmes C (vérifiés sur PC) ; simulation ModelSim, intégration et test sur carte à faire |
+| Partie 3. Composant propriétaire `avalon_pwm` (générateur PWM) intégré au SOPC | [`07_PWM_avalon`](07_PWM_avalon/) | Testé sur carte : registres relus, PWM mesurée à l'oscilloscope (48,776 kHz, 50 %) ; programme avec boutons et ModelSim à faire |
+| BE. Acquisition du cap (boussole CMPS03 / CMPS10) : `gestion_compas` + `avalon_compas` | [`08_BE_compas`](08_BE_compas/) | Préparé : VHDL et testbenchs (simulés avec GHDL), top-level avec mode test sans boussole, guide Platform Designer, 2 programmes C (vérifiés sur PC) ; intégration et test sur carte à faire |
 
 ## Schémas des exercices
 
-Chaque exercice a son schéma bloc, sur le modèle du schéma `ex_mae` donné au tableau (photo dans [`04_MAE/schemas/`](04_MAE/schemas/photo_tableau_ex_mae.jpg)) : nom de l'entité au-dessus du bloc, entrées à gauche, sorties à droite, horloge `clk` dessinée comme une source, branchement sur la DE10-Nano en gris. Pour les exercices 3, 5, 6 et la partie 3, l'intérieur du bloc montre les sous-blocs. Chaque schéma existe en PNG et en SVG.
+Chaque exercice a son schéma bloc, sur le modèle du schéma `ex_mae` donné au tableau (photo dans [`04_MAE/schemas/`](04_MAE/schemas/photo_tableau_ex_mae.jpg)) : nom de l'entité au-dessus du bloc, entrées à gauche, sorties à droite, horloge `clk` dessinée comme une source, branchement sur la DE10-Nano en gris. Pour les exercices 3, 5, 6, la partie 3 et le BE, l'intérieur du bloc montre les sous-blocs. Chaque schéma existe en PNG et en SVG.
 
 | Exercice | Schéma |
 |---|---|
@@ -33,6 +34,7 @@ Chaque exercice a son schéma bloc, sur le modèle du schéma `ex_mae` donné au
 | 5. Anti-rebond | [`schema_compteur_antirebond.png`](05_Compteur_antirebond/schemas/schema_compteur_antirebond.png) (et la MAE : [`mae_antirebond.png`](05_Compteur_antirebond/schemas/mae_antirebond.png)) |
 | 6. SOPC `sopc_compteur` | [`schema_sopc_compteur.png`](06_SOPC_compteur/schemas/schema_sopc_compteur.png) (avec les noms des ports générés par Platform Designer) |
 | Partie 3. Composant `avalon_pwm` | [`schema_avalon_pwm.png`](07_PWM_avalon/schemas/schema_avalon_pwm.png) et le SOPC complet : [`schema_sopc_pwm.png`](07_PWM_avalon/schemas/schema_sopc_pwm.png) |
+| BE. Acquisition du cap | [`schema_avalon_compas.png`](08_BE_compas/schemas/schema_avalon_compas.png) et la MAE : [`mae_gestion_compas.png`](08_BE_compas/schemas/mae_gestion_compas.png) |
 
 Les schémas sont générés par [`outils/schemas/gen_schemas.py`](../outils/schemas/gen_schemas.py) (SVG), puis convertis en PNG par [`outils/schemas/render.js`](../outils/schemas/render.js).
 
@@ -50,3 +52,4 @@ Pour les besoins de la simulation, les durées longues sont réduites par un par
 | 5. Anti-rebond | `duree` : temps d'appui minimum | 1 000 000 cycles = 20 ms | 5 cycles = 100 ns (appui valide en simulation) ; un second testbench utilise les 20 ms réels |
 | 6. SOPC `sopc_compteur` | période de comptage du programme C | 100 × `usleep(10000)` = 1 s | pas de simulation ModelSim (facultative dans le sujet) : test direct sur carte |
 | Partie 3. `avalon_pwm` | registres `freq` et `duty` (écrits par le testbench) | `freq` = 1023 : période 1024 cycles = 20,48 µs | `freq` = 9 : période 10 cycles = 200 ns |
+| BE. `gestion_compas` | `N_100US` (1 degré) et `N_1S` (1 seconde) | 5000 cycles = 100 µs ; 50 000 000 cycles = 1 s | 10 cycles = 200 ns ; 25 000 cycles = 500 µs |

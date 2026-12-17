@@ -526,9 +526,132 @@ def ex7_sopc():
     s.save(f"{OUT}/07_PWM_avalon/schemas/schema_sopc_pwm.svg")
 
 
+
+# --------------------------------------------------------------------------
+# BE : acquisition du cap (avalon_compas / gestion_compas)
+# --------------------------------------------------------------------------
+def ex8_composant():
+    W, TOP = 1660, 150
+    BOX_X, BOX_W, BOX_H = 440, 900, 500
+    H = TOP + BOX_H + 40 + 22 * 3 + 10
+    s = Svg(W, H)
+    titre(s, "BE : composant avalon_compas (acquisition du cap, esclave Avalon-MM)")
+    entite(s, BOX_X, TOP, BOX_W, BOX_H, "avalon_compas", "src/avalon_compas.vhd + src/gestion_compas.vhd · instance avalon_compas_0")
+    ys = {"address": TOP + 50, "writedata": TOP + 110, "chipselect": TOP + 170, "write_n": TOP + 230, "readdata": TOP + 290}
+    entree(s, ys["address"], BOX_X, "address[1..0]", "mot 0 ou 1", 2)
+    entree(s, ys["writedata"], BOX_X, "writedata[31..0]", "donnée écrite par le Nios II", 32)
+    entree(s, ys["chipselect"], BOX_X, "chipselect", "composant sélectionné", None)
+    entree(s, ys["write_n"], BOX_X, "write_n", "écriture, active à 0", None)
+    y_rd = ys["readdata"]
+    s.line(BOX_X, y_rd, X_DEP, y_rd)
+    s.text(X_DEP + 4, y_rd - 9, "readdata[31..0]", size=19, weight="bold")
+    s.text(X_DEP + 4, y_rd + 21, "relecture des registres", size=14, fill=GRIS)
+    bus_marque(s, BOX_X - 45, y_rd, 32)
+    y_pwm = TOP + 370
+    entree(s, y_pwm, BOX_X, "in_pwm_compas", "boussole : 1 ms + 100 µs/degré", None)
+    y_clk, y_rst = TOP + 430, TOP + 475
+    horloge(s, TOP - 5, y_clk, BOX_X, note="clk_0 · 50 MHz")
+    entree(s, y_rst, BOX_X, "reset_n", "reset actif bas", None)
+    # sous-blocs
+    yb, hb = TOP + 28, 300
+    xi, wi = BOX_X + 45, 160
+    xr, wr = BOX_X + 260, 215
+    xf, wf = BOX_X + 585, 300
+    s.bloc(xi, yb, wi, hb, [("Interface", ""), ("bus Avalon", ""), ("", ""), ("process_write", "jaune"), ("process_read", "jaune")])
+    s.rect(xr, yb, wr, hb, fill=BLEU, stroke=BLEU_FONCE, width=2, rx=8)
+    s.text(xr + wr / 2, yb + 30, "Registres", size=18, anchor="middle", weight="bold", fill="#fff")
+    regs = [("config", "+0 · R/W", "b2 start_stop · b1 continu · b0 raz_n"), ("compas", "+4 · lecture", "b9 data_valid · b8..b0 data_compas")]
+    yr = []
+    for i, (n, adr, bits) in enumerate(regs):
+        y = yb + 60 + i * 115
+        s.rect(xr + 14, y, wr - 28, 90, fill="#fff", stroke=BLEU_FONCE, width=1.5, rx=4)
+        s.text(xr + wr / 2, y + 28, n, size=18, anchor="middle", weight="bold", fill=BLEU_FONCE, family=MONO)
+        s.text(xr + wr / 2, y + 50, adr, size=12, anchor="middle", fill=GRIS)
+        s.text(xr + wr / 2, y + 72, bits, size=11, anchor="middle", fill=GRIS)
+        yr.append(y + 45)
+    # gestion_compas
+    s.rect(xf, yb, wf, hb, fill=BLEU, stroke=BLEU_FONCE, width=2, rx=8)
+    s.text(xf + wf / 2, yb + 28, "u_compas : gestion_compas", size=17, anchor="middle", weight="bold", fill="#fff", family=MONO)
+    sous = [("synchro", "2 bascules + fronts"), ("top 1 s", "cpt_1s → out_1s"), ("MAE", "etat1 … etat4"), ("mesure", "pas de 100 µs → cap")]
+    for i, (n, d) in enumerate(sous):
+        x = xf + 14 + (i % 2) * 140
+        y = yb + 50 + (i // 2) * 120
+        s.rect(x, y, 132, 100, fill="#fff", stroke=BLEU_FONCE, width=1.5, rx=4)
+        s.text(x + 66, y + 40, n, size=16, anchor="middle", weight="bold", fill=BLEU_FONCE)
+        s.text(x + 66, y + 64, d, size=12, anchor="middle", fill=GRIS)
+    # liaisons
+    for y in yr:
+        fleche_double(s, xi + wi, y, xr + 14, y)
+    s.line(xr + wr - 14, yr[0], xf, yr[0])
+    s.text((xr + wr + xf) / 2 - 7, yr[0] - 8, "raz_n, continu,", size=11, anchor="middle", fill=BLEU_FONCE)
+    s.text((xr + wr + xf) / 2 - 7, yr[0] + 18, "start_stop", size=11, anchor="middle", fill=BLEU_FONCE)
+    s.line(xf, yr[1], xr + wr - 14, yr[1])
+    s.text((xr + wr + xf) / 2 - 7, yr[1] - 8, "data_valid,", size=11, anchor="middle", fill=BLEU_FONCE)
+    s.text((xr + wr + xf) / 2 - 7, yr[1] + 18, "data_compas", size=11, anchor="middle", fill=BLEU_FONCE)
+    # entree pwm vers gestion_compas
+    xin = xf + 80
+    s.path(f"M {BOX_X},{y_pwm} L {xin},{y_pwm} L {xin},{yb + hb}")
+    # sortie out_1s
+    y_out = yb + hb / 2
+    s.line(xf + wf, y_out, BOX_X + BOX_W, y_out, arrow=False)
+    sortie(s, y_out, BOX_X + BOX_W, "out_1s", "top seconde (exporté)", None, longueur=100)
+    s.text(BOX_X + BOX_W / 2 + 120, TOP + BOX_H - 16, "clk et reset_n sont reliés à tous les process synchrones ; raz_n = config(0)",
+           size=13, anchor="middle", fill=GRIS, style="italic")
+    pied(s, ["Cap = (durée à 1 de in_pwm_compas − 1 ms) / 100 µs, arrondi au degré ; mesure rejetée au-delà de 51,1 ms.",
+             "Mode continu (config = 3) : une mesure par seconde. Mode monocoup : config = 5 lance une mesure, config = 1 remet data_valid à 0.",
+             "Conduit exporté « compas » : ports compas_in_pwm et compas_out_1s du système mon_sopc."])
+    s.save(f"{OUT}/08_BE_compas/schemas/schema_avalon_compas.svg")
+
+
+def ex8_mae():
+    W, H = 1300, 760
+    s = Svg(W, H)
+    titre(s, "BE : machine à états de gestion_compas")
+    R = 70
+    pos = {1: (260, 230), 2: (1040, 230), 3: (1040, 560), 4: (260, 560)}
+    noms = {1: ("etat1", "attente"), 2: ("etat2", "attente front"), 3: ("etat3", "mesure"), 4: ("etat4", "fin")}
+    sorties = {1: "", 2: "prediv = N/2, nb_pas = 0", 3: "nb_pas + 1 tous les 100 µs", 4: "cap mémorisé, data_valid = 1"}
+    for k, (x, y) in pos.items():
+        s.add(f'<circle cx="{x}" cy="{y}" r="{R}" fill="{BLEU}" stroke="{BLEU_FONCE}" stroke-width="2.5"/>')
+        s.text(x, y - 4, noms[k][0], size=20, anchor="middle", weight="bold", fill="#fff", family=MONO)
+        s.text(x, y + 20, noms[k][1], size=14, anchor="middle", fill="#ffe08a")
+        if sorties[k]:
+            dy = -R - 14 if k in (1, 2) else R + 26
+            s.text(x, y + dy, sorties[k], size=13, anchor="middle", fill=GRIS, style="italic")
+    # etat initial
+    s.line(80, 230, 260 - R, 230)
+    s.text(70, 220, "raz_n = 0", size=14, anchor="end", weight="bold")
+    def cond(x, y, lignes, anchor="middle"):
+        for i, l in enumerate(lignes):
+            s.text(x, y + i * 19, l, size=14, anchor=anchor, fill=BLEU_FONCE, weight="bold" if i == 0 else "normal")
+    # 1 -> 2
+    s.line(260 + R, 215, 1040 - R, 215)
+    cond(650, 172, ["(continu = 1 et top_1s = 1)", "ou (continu = 0 et start_stop passe à 1)"])
+    # 2 -> 1 (abandon)
+    s.path(f"M {1040 - R + 8},{258} L {260 + R - 8},{258}")
+    cond(650, 284, ["continu = 0 et start_stop = 0 (abandon)"])
+    # 2 -> 3
+    s.line(1040, 230 + R, 1040, 560 - R)
+    cond(1060, 390, ["front montant", "de in_pwm_compas"], anchor="start")
+    # 3 -> 4
+    s.line(1040 - R, 560, 260 + R, 560)
+    cond(650, 545, ["in_pwm_compas = 0 (fin de l'impulsion)"])
+    # 3 -> 1 (abandon ou trop longue)
+    s.path(f"M {1040 - 52},{560 - 47} L {260 + 52},{230 + 47}")
+    cond(800, 333, ["abandon (continu = 0 et start_stop = 0)", "ou nb_pas = 511 (impulsion > 51,1 ms)"])
+    # 4 -> 1
+    s.line(260, 560 - R, 260, 230 + R)
+    cond(240, 400, ["toujours", "(1 cycle)"], anchor="end")
+    pied(s, ["Sans condition vraie, la machine reste dans son état. data_valid est aussi remis à 0 quand start_stop passe à 0,",
+             "et au départ d'une mesure monocoup. Le cap vaut nb_pas − 10 (borné entre 0 et 359)."])
+    s.save(f"{OUT}/08_BE_compas/schemas/mae_gestion_compas.svg")
+
+
 ex3()
 ex5()
 ex6()
 ex7_composant()
 ex7_sopc()
+ex8_composant()
+ex8_mae()
 print("ok")
