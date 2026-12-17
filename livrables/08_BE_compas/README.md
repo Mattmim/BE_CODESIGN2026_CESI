@@ -1,6 +1,8 @@
-# BE : acquisition du cap (boussole CMPS03 / CMPS10)
+# BE : acquisition du cap (boussole CMPS03 simulée par la PWM)
 
 > Cahier des charges (spécification 5) : module `gestion_compas` qui mesure le signal PWM d'une boussole CMPS03 ou CMPS10 et donne le cap en degrés sur 9 bits, en mode monocoup ou continu (rafraîchi toutes les secondes), plus une interface Avalon à deux registres pour l'intégrer au SOPC.
+
+> **Nous n'avons pas la boussole** : elle est **simulée par le générateur PWM de la partie 3** (`avalon_pwm_0`), réglé pour produire exactement le signal décrit dans la datasheet de la CMPS03 (voir [La boussole simulée par la PWM](#la-boussole-simulée-par-la-pwm)). Le module `gestion_compas` mesure ce signal comme il mesurerait la vraie boussole.
 
 | Entrée / sortie | Rôle |
 |---|---|
@@ -18,7 +20,7 @@
 | `config` | 0 / +0 | b2 = `start_stop`, b1 = `continu`, b0 = `raz_n` |
 | `compas` | 1 / +4 | b9 = `data_valid`, b8..b0 = `data_compas` |
 
-*État : VHDL, testbenchs (simulés avec GHDL), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous). Reste à faire : simulation ModelSim, génération et compilation, test sur carte (tableaux à compléter).*
+*État : VHDL, testbenchs (simulés avec GHDL, y compris la chaîne PWM → mesure avec le signal de la datasheet), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous). Reste à faire : simulation ModelSim, génération et compilation, test sur carte (tableaux à compléter).*
 
 ## Fichiers
 
@@ -28,10 +30,10 @@
 | [`src/avalon_compas.vhd`](src/avalon_compas.vhd) | Composant Avalon : registres `config` et `compas` + instance de `gestion_compas`. **Les deux fichiers vont dans le Component Editor.** |
 | [`tb/TB_gestion_compas.vhd`](tb/TB_gestion_compas.vhd) | Testbench du module, avec une boussole simulée (run 2800 us) |
 | [`tb/TB_avalon_compas.vhd`](tb/TB_avalon_compas.vhd) | Testbench du composant : joue le rôle du Nios II sur le bus (run 1400 us) |
-| [`src/sopc_be.vhd`](src/sopc_be.vhd) | Top-level du BE : `mon_sopc` avec `avalon_pwm_0` et `avalon_compas_0`, mode test par SW0 |
+| [`src/sopc_be.vhd`](src/sopc_be.vhd) | Top-level du BE : `mon_sopc` avec `avalon_pwm_0` (boussole simulée) et `avalon_compas_0` ; SW0 = 1 : liaison interne, SW0 = 0 : par un fil |
 | [`src/sopc_be_pins.tcl`](src/sopc_be_pins.tcl) | Broches DE10-Nano |
-| [`soft/test_cap_boucle/test_cap_boucle.c`](soft/test_cap_boucle/test_cap_boucle.c) | Test **sans boussole** : la PWM du FPGA simule la boussole (SW0 = 1) |
-| [`soft/cap/cap.c`](soft/cap/cap.c) | Lecture du cap de la vraie boussole, rose des vents sur les LEDs (SW0 = 0) |
+| [`soft/boussole_simulee/boussole_simulee.c`](soft/boussole_simulee/boussole_simulee.c) | **Programme principal** : KEY0 / KEY1 font tourner la boussole simulée, le cap mesuré s'affiche (console + rose des vents sur les LEDs), continu ou monocoup |
+| [`soft/test_cap_boucle/test_cap_boucle.c`](soft/test_cap_boucle/test_cap_boucle.c) | Test automatique : 9 caps en continu + 1 en monocoup, cap émis comparé au cap mesuré |
 | [`schemas/schema_gestion_compas.png`](schemas/schema_gestion_compas.png) | Schéma bloc du module `gestion_compas` (aussi en `.svg`), sur le modèle du schéma du tableau ([`schema_tableau_cap.png`](schemas/schema_tableau_cap.png)) |
 | [`schemas/schema_avalon_compas.png`](schemas/schema_avalon_compas.png) | Schéma bloc du composant (aussi en `.svg`) |
 | [`schemas/mae_gestion_compas.png`](schemas/mae_gestion_compas.png) | Machine à états (aussi en `.svg`) |
@@ -45,6 +47,24 @@ D'après la documentation du constructeur (Devantech), [CMPS03](../../Doc/CMPS03
 - la CMPS03 s'alimente en **5 V** (25 mA nominal) ; la CMPS10 de 3,6 V à 5 V.
 
 Donc **cap = (durée à 1 − 1 ms) / 100 µs**. À 50 MHz, 100 µs = 5000 cycles d'horloge.
+
+### La boussole simulée par la PWM
+
+Le générateur `avalon_pwm` de la partie 3 met sa sortie à 1 pendant `duty` cycles, puis à 0 jusqu'à la fin de la période de `freq + 1` cycles. Pour reproduire la datasheet, le programme écrit :
+
+- **`duty` = 50 000 + cap × 5000** (1 ms + cap × 100 µs à 1) ;
+- **`freq` = `duty` + 3 250 000 − 1** (puis 65 ms à 0 : la période vaut 65 ms + l'impulsion, comme la vraie boussole).
+
+| Cap simulé | `duty` | `freq` | À 1 | À 0 | Période |
+|---|---|---|---|---|---|
+| 0° | 50 000 | 3 299 999 | 1 ms | 65 ms | 66 ms |
+| 90° | 500 000 | 3 749 999 | 10 ms | 65 ms | 75 ms |
+| 180° | 950 000 | 4 199 999 | 19 ms | 65 ms | 84 ms |
+| 359° | 1 845 000 | 5 094 999 | 36,9 ms | 65 ms | 101,9 ms |
+
+La datasheet donne une résolution de 0,1° (10 µs) ; le cap du cahier des charges est en degrés entiers sur 9 bits, donc la boussole simulée avance par degrés entiers et le module arrondit au degré le plus proche.
+
+Vérifié en simulation (GHDL, `avalon_pwm` relié à `avalon_compas`, temps divisés par 500) avec ce signal : 0, 45, 90, 180, 270, 359, 10, 350, 123 et 0° émis, les mêmes caps mesurés, `data_valid` = 1, y compris quand la période change d'un cap à l'autre.
 
 ## Fonctionnement de `gestion_compas`
 
@@ -218,56 +238,69 @@ Address Map relevé (17/12) :
 
 | Port | Signal de la carte | Broche | Rôle |
 |---|---|---|---|
-| `sw0` | SW0 | PIN_Y24 | 1 = mode test : la PWM du FPGA remplace la boussole |
-| `compas_pwm` | GPIO_0[1], JP1 broche 2 | PIN_E8 | entrée PWM de la boussole |
+| `sw0` | SW0 | PIN_Y24 | 1 : boussole simulée reliée en interne ; 0 : entrée cap prise sur GPIO_0[1] |
+| `compas_pwm` | GPIO_0[1], JP1 broche 2 | PIN_E8 | entrée cap (fil depuis JP1 broche 1 quand SW0 = 0) |
 | `gpio_1s` | GPIO_0[2], JP1 broche 3 | PIN_W12 | top seconde (oscilloscope) |
-| `gpio_pwm` | GPIO_0[0], JP1 broche 1 | PIN_V12 | sortie PWM (inchangé) |
+| `gpio_pwm` | GPIO_0[0], JP1 broche 1 | PIN_V12 | sortie de la boussole simulée (PWM, inchangé) |
 
    Les 8 LEDs reviennent au PIO `leds` (LED7 n'est plus reliée à la PWM) : le programme y affiche la rose des vents.
 3. Compiler, relever les ressources (comparer avec la partie 3), programmer le `.sof`.
 
-### Branchement de la boussole
+### Liaison boussole simulée → entrée cap
+
+| SW0 | Liaison | À brancher |
+|---|---|---|
+| 1 | dans le FPGA : `pwm_export` → `compas_in_pwm` | rien |
+| 0 | par l'extérieur : GPIO_0[0] → GPIO_0[1] | un fil (Dupont femelle-femelle) entre **JP1 broche 1 et JP1 broche 2**, voisines sur le connecteur ([`pinout PWm.png`](../07_PWM_avalon/captures/pinout%20PWm.png)) |
+
+Les deux broches sont en 3,3 V : pas d'adaptation. SW0 = 0 avec le fil montre que le signal sort vraiment de la carte, comme celui d'une boussole branchée. Oscilloscope : boussole simulée sur JP1 broche 1, top seconde sur JP1 broche 3, masse sur JP1 broche 12 ou 30.
+
+### Annexe : avec une vraie CMPS03 (non disponible)
+
+D'après [`Doc/CMPS03.png`](../../Doc/CMPS03.png) et la datasheet :
 
 | CMPS03 (broche) | DE10-Nano |
 |---|---|
 | 1 : +5 V | JP1 broche 11 (5 V) |
 | 9 : 0 V | JP1 broche 12 (GND) |
-| 4 : PWM | **pont diviseur** : 1,8 kΩ en série vers JP1 broche 2 (GPIO_0[1]), 3,3 kΩ de GPIO_0[1] à la masse |
-| 2 : SCL et 3 : SDA | reliées au +5 V par des résistances de tirage d'environ 47 kΩ (le module n'en a pas ; la documentation le demande quand l'I2C n'est pas utilisé) |
-| 5 : Calibrating | non connectée (sortie à 0 pendant l'étalonnage ; on peut y mettre une LED vers le +5 V avec 390 Ω) |
-| 6 : Calibrate | non connectée (résistance de tirage sur le module ; sert seulement à l'étalonnage) |
-| 7 et 8 | non connectées (inutilisées, résistances de tirage sur le module) |
+| 4 : PWM | **pont diviseur** : 1,8 kΩ en série vers JP1 broche 2 (GPIO_0[1]), 3,3 kΩ de GPIO_0[1] à la masse ; SW0 = 0 |
+| 2 : SCL et 3 : SDA | reliées au +5 V par des résistances de tirage d'environ 47 kΩ (la datasheet le demande quand on utilise la PWM) |
+| 5, 6, 7, 8 | non connectées (5 : indicateur d'étalonnage ; 6 : étalonnage, résistance de tirage sur le module ; 7 et 8 inutilisées) |
 
-**Attention** : la sortie PWM de la CMPS03 monte à 5 V, alors que les broches du FPGA sont en 3,3 V (3.3-V LVTTL). Le pont diviseur donne 5 × 3,3 / (1,8 + 3,3) = 3,24 V. Sans lui, on risque d'abîmer le FPGA. La CMPS10 demande au moins 3,6 V : elle s'alimente aussi en 5 V (JP1 broche 11), donc même pont diviseur ; voir sa documentation pour le brochage et le choix du mode PWM.
+La sortie PWM de la CMPS03 monte à 5 V alors que le FPGA est en 3,3 V : le pont diviseur ramène 5 V à 5 × 3,3 / (1,8 + 3,3) = 3,24 V. Le programme `boussole_simulee.c` resterait utilisable pour lire le cap (sans tenir compte du cap simulé).
 
 ## Logiciel
 
 Comme pour la partie 3 : après la génération, **Nios II > Generate BSP** sur `hello_world_small_bsp` (sinon `AVALON_COMPAS_0_BASE` est inconnu), coller le programme dans `hello_world_small.c`, enregistrer, *Build*, programmer le `.sof`, *Run As*.
 
-### Test sans boussole : [`test_cap_boucle.c`](soft/test_cap_boucle/test_cap_boucle.c) (SW0 = 1)
+### Programme principal : [`boussole_simulee.c`](soft/boussole_simulee/boussole_simulee.c)
 
-Avec SW0 = 1, le top-level relie dans le FPGA la sortie de `avalon_pwm_0` à l'entrée de `avalon_compas_0`. Le programme règle la PWM comme une boussole (période 100 ms, `duty` = (10 + cap) × 5000 cycles), puis compare le cap mesuré au cap émis :
+Au démarrage : boussole simulée à 0°, module en mode continu (`config` = 3).
+
+| Action | Effet |
+|---|---|
+| KEY0 (appui puis relâchement) | la boussole tourne de +10° : `boussole simulee : 10 degres` |
+| KEY1 (appui puis relâchement) | la boussole tourne de −10° (0 → 350) |
+| KEY0 + KEY1 ensemble | bascule continu / monocoup |
+| Mode continu | le cap mesuré s'affiche dès qu'il change (une mesure par seconde) : `  cap mesure = 10 degres (N)` |
+| Mode monocoup | une mesure après chaque rotation : `config` = 5, attente de `data_valid`, lecture, `config` = 1 ; durée affichée (140 ms au plus : attente du front montant + impulsion) |
+
+LEDs : une seule allumée, la direction la plus proche du cap mesuré (LED0 = N, LED1 = NE, LED2 = E, LED3 = SE, LED4 = S, LED5 = SO, LED6 = O, LED7 = NO ; secteurs de 45° centrés sur chaque direction).
+
+### Test automatique : [`test_cap_boucle.c`](soft/test_cap_boucle/test_cap_boucle.c)
+
+Même boussole simulée ; le programme compare le cap mesuré au cap émis :
 
 1. mode continu : 0, 45, 90, 135, 180, 225, 270, 315, 359 degrés, 1,5 s par cap (au moins un top seconde et une impulsion complète après chaque changement) ;
 2. mode monocoup : cap 123, `config` = 5, attente de `data_valid` (500 ms au plus), lecture, `config` = 1, vérification que `data_valid` = 0.
 
-Console attendue : une ligne `emis = …, mesure = …, valid = 1  OK` par cap, puis `Fin du test : 0 erreur(s)`. Les LEDs suivent la rose des vents.
+Console attendue : une ligne `emis = …, mesure = …, valid = 1  OK` par cap, puis `Fin du test : 0 erreur(s)`.
 
-### Lecture du cap : [`cap.c`](soft/cap/cap.c) (SW0 = 0, boussole branchée)
-
-| Action | Effet |
-|---|---|
-| Démarrage | mode continu : le cap s'affiche à chaque changement (au plus une fois par seconde) |
-| KEY0 (relâché) | bascule continu / monocoup |
-| KEY1 (relâché), en monocoup | une mesure : `config` = 5, attente de `data_valid`, lecture, `config` = 1 |
-
-Console : `cap = 123 degres (SE)`. LEDs : une seule allumée, la direction la plus proche (LED0 = N, LED1 = NE, LED2 = E, LED3 = SE, LED4 = S, LED5 = SO, LED6 = O, LED7 = NO ; chaque secteur fait 45°, centré sur sa direction).
-
-Les deux programmes ont été vérifiés sur PC (gcc) avec un modèle en C du composant (registres, top seconde, durée de mesure) : le test en boucle donne 0 erreur, et le scénario de `cap.c` (caps 10, 100, 200 en continu, mesures monocoup à 300 et 45, retour en continu à 350) affiche les bons caps et les bonnes LEDs.
+Les deux programmes ont été vérifiés sur PC (gcc) avec un modèle en C du matériel (registres, top seconde, durée de mesure) : le test automatique donne 0 erreur ; `boussole_simulee.c` (KEY0, KEY0, KEY1, KEY1, KEY1, puis monocoup, KEY0, retour en continu, KEY0) affiche 0, 10, 20, 10, 0, 350, 350, 0, 10° mesurés, égaux aux caps simulés.
 
 ## Test sur carte
 
-### `test_cap_boucle` (SW0 = 1)
+### `test_cap_boucle` (SW0 = 1, ou SW0 = 0 avec le fil)
 
 | Essai | Attendu | Observé |
 |---|---|---|
@@ -276,14 +309,18 @@ Les deux programmes ont été vérifiés sur PC (gcc) avec un modèle en C du co
 | Bilan | `0 erreur(s)` | *à compléter* |
 | Oscilloscope GPIO_0[2] | une impulsion de 20 ns par seconde | *à compléter* |
 
-### `cap` (SW0 = 0, boussole)
+### `boussole_simulee`
 
 | Essai | Attendu | Observé |
 |---|---|---|
-| Boussole vers le nord | cap proche de 0, LED0 | *à compléter* |
-| Rotation lente d'un tour | le cap augmente de 0 à 359 dans le sens horaire, la LED allumée tourne | *à compléter* |
-| Monocoup (KEY0 puis KEY1) | une mesure par appui | *à compléter* |
-| Oscilloscope sur GPIO_0[1] | impulsion de 1 ms + cap × 100 µs toutes les 66 à 102 ms | *à compléter* |
+| Démarrage (SW0 = 1) | `cap mesure = 0 degres (N)`, LED0 | *à compléter* |
+| 9 appuis sur KEY0 | cap simulé et mesuré 90, `(E)`, LED2 | *à compléter* |
+| KEY1 depuis 0 | 350, `(N)` | *à compléter* |
+| KEY0 + KEY1, puis rotations | `mode monocoup`, une mesure par appui, en 140 ms au plus | *à compléter* |
+| SW0 = 0 sans fil | plus de nouvelle mesure (monocoup : `pas de mesure`) | *à compléter* |
+| SW0 = 0 avec le fil JP1 1 → 2 | mêmes résultats qu'avec SW0 = 1 | *à compléter* |
+| Oscilloscope JP1 broche 1, cap 90 | 10 ms à 1, 65 ms à 0 (période 75 ms, 13,3 Hz) | *à compléter* |
+| Oscilloscope JP1 broche 1, cap 0 puis 350 | 1 ms / 66 ms, puis 36 ms / 101 ms | *à compléter* |
 
 ## Problèmes possibles
 
@@ -294,5 +331,5 @@ Les deux programmes ont été vérifiés sur PC (gcc) avec un modèle en C du co
 | Quartus : `compas_in_pwm` n'existe pas dans `u0` (erreur 12002) | Export du conduit non renommé en `compas`, ou *Signal Types* différents : voir les noms réels dans `mon_sopc_inst.vhd`. |
 | Quartus : *Port "in_pwm" does not exist in macrofunction "avalon_compas_0"* + `compas_in_pwm` / `compas_out_1s` absents de `u0` (rencontré le 17/12) | Dans le conduit, la colonne **Name** a été changée en `in_pwm` (le port VHDL s'appelle `in_pwm_compas`) et les *Signal Types* sont restés `beginbursttransfer` / `writeresponsevalid_n` : `mon_sopc_inst.vhd` montrait `compas_beginbursttransfer` et `compas_writeresponsevalid_n`. Correction : dans `avalon_compas_hw.tcl`, `add_interface_port conduit_end in_pwm_compas in_pwm Input 1` et `add_interface_port conduit_end out_1s out_1s Output 1` (ou la même chose dans le Component Editor : *Name* = nom VHDL, *Signal Type* = `in_pwm` / `out_1s`), puis File > Refresh System, Generate HDL, recompiler. |
 | `AVALON_COMPAS_0_BASE` inconnu | BSP non regénéré (Nios II > Generate BSP). Les soulignements rouges seuls viennent de l'indexeur d'Eclipse (*Index > Rebuild*). |
-| `valid` reste à 0 | `config` b0 (`raz_n`) à 0, pas de signal sur l'entrée (SW0 = 0 sans boussole, ou PWM arrêtée avec SW0 = 1), ou boussole mal alimentée. Vérifier GPIO_0[1] à l'oscilloscope. |
-| Cap faux ou qui saute avec la vraie boussole | Boussole non étalonnée ou près d'objets métalliques / de la carte ; la CMPS03 s'étalonne avec sa broche 6 (procédure dans sa documentation). |
+| `valid` reste à 0 | `config` b0 (`raz_n`) à 0, ou pas de signal sur l'entrée : SW0 = 0 sans le fil entre JP1 broches 1 et 2, ou PWM arrêtée (`control` ≠ 3). Vérifier JP1 broche 1 à l'oscilloscope. |
+| Avec une vraie boussole : cap faux ou qui saute | Boussole non étalonnée ou près d'objets métalliques / de la carte ; la CMPS03 s'étalonne avec sa broche 6 (procédure dans sa documentation). |

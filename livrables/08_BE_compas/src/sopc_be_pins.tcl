@@ -6,8 +6,9 @@
 #   Tools > Tcl Scripts... > choisir ce fichier > Run
 # Broches de l'exercice 6 et de la partie 3, plus sw0, compas_pwm et gpio_1s.
 #
-# compas_pwm : GPIO_0[1] = JP1 broche 2 (masse : broche 12 ou 30).
-# ATTENTION : 3,3 V maximum sur cette broche (pont diviseur pour la CMPS03 en 5 V).
+# compas_pwm : GPIO_0[1] = JP1 broche 2, reliee par un fil a gpio_pwm
+# (GPIO_0[0] = JP1 broche 1) quand SW0 = 0 (masse : broche 12 ou 30).
+# 3,3 V maximum sur cette broche (une vraie CMPS03 en 5 V demanderait un pont diviseur).
 
 set broches {
 	clk         PIN_V11

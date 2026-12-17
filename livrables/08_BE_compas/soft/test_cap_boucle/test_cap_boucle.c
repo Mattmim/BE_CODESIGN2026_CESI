@@ -2,9 +2,9 @@
 // Projet Nios II SBT, modele Hello World Small (coller dans hello_world_small.c).
 //
 // Avec SW0 = 1, le top-level sopc_be relie la sortie du generateur avalon_pwm_0
-// a l'entree du module avalon_compas_0. Le programme simule une boussole avec
-// la PWM (periode 100 ms, impulsion de 1 ms + cap x 100 us), puis compare le
-// cap mesure par avalon_compas_0 au cap emis.
+// a l'entree du module avalon_compas_0. Le programme simule la boussole CMPS03
+// avec la PWM (comme sa datasheet : 1 ms + cap x 100 us a 1, puis 65 ms a 0),
+// puis compare le cap mesure par avalon_compas_0 au cap emis.
 //   1) mode continu : 9 caps de 0 a 359 degres (1,5 s par cap)
 //   2) mode monocoup : start_stop = 1, attente de data_valid, start_stop = 0
 // LEDs : rose des vents (LED0 = N, LED1 = NE ... LED7 = NO).
@@ -30,8 +30,10 @@
 #define VALID           0x200
 #define CAP_MASQUE      0x1FF
 
-#define CYCLES_100US    5000         // 100 us = 1 degre (horloge 50 MHz)
-#define PERIODE_PWM     5000000      // 100 ms : periode de la boussole simulee
+// durees en cycles d'horloge (50 MHz, 20 ns)
+#define CYCLES_1MS      50000        // decalage de 1 ms (0 degre)
+#define CYCLES_100US    5000         // 100 us par degre
+#define CYCLES_65MS     3250000      // 65 ms a 0 entre deux impulsions
 
 // affiche un entier en decimal (alt_printf ne connait pas %d)
 void afficher_dec(alt_u32 n)
@@ -42,10 +44,13 @@ void afficher_dec(alt_u32 n)
   while (i > 0) alt_putchar(txt[--i]);
 }
 
-// boussole simulee : impulsion de 1 ms + cap x 100 us
+// boussole simulee : a 1 pendant 1 ms + cap x 100 us, puis a 0 pendant 65 ms
+// (avalon_pwm : sortie a 1 pendant duty cycles, periode = freq + 1 cycles)
 void simuler_boussole(alt_u32 cap)
 {
-  IOWR(AVALON_PWM_0_BASE, PWM_DUTY, (10 + cap) * CYCLES_100US);
+  alt_u32 impulsion = CYCLES_1MS + cap * CYCLES_100US;
+  IOWR(AVALON_PWM_0_BASE, PWM_DUTY, impulsion);
+  IOWR(AVALON_PWM_0_BASE, PWM_FREQ, impulsion + CYCLES_65MS - 1);
 }
 
 // rose des vents sur les LEDs : LED0 = N, LED1 = NE, ... LED7 = NO
@@ -82,7 +87,6 @@ int main()
   alt_putstr("BE : test de l'acquisition du cap (SW0 = 1 : PWM rebouclee)\n");
 
   // boussole simulee par le generateur PWM
-  IOWR(AVALON_PWM_0_BASE, PWM_FREQ, PERIODE_PWM - 1);
   simuler_boussole(0);
   IOWR(AVALON_PWM_0_BASE, PWM_CONTROL, 3);
 

@@ -22,7 +22,7 @@
   <path d="M 440,271 L 454,280 L 440,289" fill="none" stroke="#222" stroke-width="2"/>
   <line x1="215" y1="375" x2="440" y2="375" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
   <text x="219" y="366" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">in_pwm_compas</text>
-  <text x="219" y="396" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">boussole : 1 ms + 100 µs/degré</text>
+  <text x="219" y="396" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">boussole simulée (PWM)</text>
   <line x1="215" y1="470" x2="440" y2="470" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
   <text x="219" y="461" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">continu</text>
   <text x="219" y="491" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">config b1 · 1 = continu</text>
@@ -91,5 +91,5 @@
   <text x="845.0" y="616" font-size="13" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">clk_50M et raz_n sont reliés à tous les process synchrones</text>
   <text x="820.0" y="684" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">Dans le SOPC : raz_n, continu et start_stop viennent du registre config (b0, b1, b2) ;</text>
   <text x="820.0" y="706" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">data_valid et data_compas sont relus dans le registre compas (b9 et b8..b0).</text>
-  <text x="820.0" y="728" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">in_pwm_compas : GPIO_0[1] (PIN_E8) par le pont diviseur, ou la PWM du FPGA si SW0 = 1 ; out_1s : GPIO_0[2] (PIN_W12).</text>
+  <text x="820.0" y="728" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">in_pwm_compas : boussole simulée par avalon_pwm_0 (liaison interne si SW0 = 1, fil JP1 broche 1 → 2 si SW0 = 0) ; out_1s : GPIO_0[2].</text>
 </svg>

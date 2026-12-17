@@ -611,7 +611,7 @@ def ex8_gestion():
     BOX_X, BOX_W, BOX_H = 440, 810, 480
     pied_l = ["Dans le SOPC : raz_n, continu et start_stop viennent du registre config (b0, b1, b2) ;",
               "data_valid et data_compas sont relus dans le registre compas (b9 et b8..b0).",
-              "in_pwm_compas : GPIO_0[1] (PIN_E8) par le pont diviseur, ou la PWM du FPGA si SW0 = 1 ; out_1s : GPIO_0[2] (PIN_W12)."]
+              "in_pwm_compas : boussole simulée par avalon_pwm_0 (liaison interne si SW0 = 1, fil JP1 broche 1 → 2 si SW0 = 0) ; out_1s : GPIO_0[2]."]
     H = TOP + BOX_H + 40 + 22 * len(pied_l) + 10
     s = Svg(W, H)
     titre(s, "BE : module gestion_compas (acquisition du cap)")
@@ -621,7 +621,7 @@ def ex8_gestion():
     y_raz, y_clk, y_pwm, y_cont, y_ss = TOP + 60, TOP + 130, TOP + 225, TOP + 320, TOP + 405
     entree(s, y_raz, BOX_X, "raz_n", "config b0 · actif à 0")
     horloge(s, TOP - 5, y_clk, BOX_X, note="clk_0 · 50 MHz", nom="clk_50M")
-    entree(s, y_pwm, BOX_X, "in_pwm_compas", "boussole : 1 ms + 100 µs/degré")
+    entree(s, y_pwm, BOX_X, "in_pwm_compas", "boussole simulée (PWM)")
     entree(s, y_cont, BOX_X, "continu", "config b1 · 1 = continu")
     entree(s, y_ss, BOX_X, "start_stop", "config b2 · monocoup")
     # sous-blocs
