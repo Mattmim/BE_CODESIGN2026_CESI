@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="706" viewBox="0 0 1560 706" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+  </defs>
+  <rect width="1560" height="706" fill="#fff"/>
+  <text x="780.0" y="38" font-size="22" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">Partie 3 : composant propriétaire avalon_pwm (esclave Avalon-MM)</text>
+  <rect x="440" y="150" width="790" height="440" rx="0" fill="#fff" stroke="#222" stroke-width="2.8"/>
+  <text x="446" y="136" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#222" font-family="'DejaVu Sans Mono', 'Courier New', monospace">avalon_pwm</text>
+  <text x="1230" y="136" font-size="14" text-anchor="end" font-weight="normal" font-style="italic" fill="#6b6b6b">src/avalon_pwm.vhd · instance avalon_pwm_0 dans mon_sopc</text>
+  <line x1="215" y1="205" x2="440" y2="205" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="196" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">address[1..0]</text>
+  <text x="219" y="226" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">mot 0, 1 ou 2</text>
+  <line x1="388" y1="215" x2="402" y2="195" stroke="#222" stroke-width="2"/>
+  <text x="404" y="195" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">2</text>
+  <line x1="215" y1="270" x2="440" y2="270" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="261" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">writedata[31..0]</text>
+  <text x="219" y="291" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">donnée écrite par le Nios II</text>
+  <line x1="388" y1="280" x2="402" y2="260" stroke="#222" stroke-width="2"/>
+  <text x="404" y="260" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">32</text>
+  <line x1="215" y1="335" x2="440" y2="335" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="326" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">chipselect</text>
+  <text x="219" y="356" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">composant sélectionné</text>
+  <line x1="215" y1="400" x2="440" y2="400" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="391" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">write_n</text>
+  <text x="219" y="421" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">écriture, active à 0</text>
+  <line x1="440" y1="465" x2="215" y2="465" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="456" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">readdata[31..0]</text>
+  <text x="219" y="486" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">relecture des registres</text>
+  <line x1="388" y1="475" x2="402" y2="455" stroke="#222" stroke-width="2"/>
+  <text x="404" y="455" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">32</text>
+  <circle cx="125" cy="145" r="30" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <circle cx="125" cy="145" r="35" fill="none" stroke="#222" stroke-width="1.2" opacity="0.5"/>
+  <text x="125" y="152" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">clk</text>
+  <text x="125" y="101" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">clk_0 · 50 MHz</text>
+  <path d="M 125,175 L 125,525 L 440,525" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <path d="M 440,516 L 454,525 L 440,534" fill="none" stroke="#222" stroke-width="2"/>
+  <line x1="215" y1="565" x2="440" y2="565" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="556" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">reset_n</text>
+  <text x="219" y="586" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">reset actif bas</text>
+  <rect x="490" y="180" width="175" height="310" rx="8" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2"/>
+  <text x="577.5" y="297.0" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff">Interface</text>
+  <text x="577.5" y="319.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff">bus Avalon</text>
+  <text x="577.5" y="341.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff"></text>
+  <text x="577.5" y="363.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">process_write</text>
+  <text x="577.5" y="385.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">process_read</text>
+  <rect x="740" y="180" width="200" height="310" rx="8" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2"/>
+  <text x="840.0" y="210" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff">Registres</text>
+  <rect x="758" y="235" width="164" height="62" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="840.0" y="262" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70" font-family="'DejaVu Sans Mono', 'Courier New', monospace">freq</text>
+  <text x="840.0" y="284" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">adresse +0 · 32 bits</text>
+  <rect x="758" y="317" width="164" height="62" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="840.0" y="344" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70" font-family="'DejaVu Sans Mono', 'Courier New', monospace">duty</text>
+  <text x="840.0" y="366" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">adresse +4 · 32 bits</text>
+  <rect x="758" y="399" width="164" height="62" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="840.0" y="426" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70" font-family="'DejaVu Sans Mono', 'Courier New', monospace">control</text>
+  <text x="840.0" y="448" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">adresse +8 · 2 bits</text>
+  <rect x="1015" y="180" width="175" height="310" rx="8" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2"/>
+  <text x="1102.5" y="297.0" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff">Partie</text>
+  <text x="1102.5" y="319.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff">fonctionnelle</text>
+  <text x="1102.5" y="341.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff"></text>
+  <text x="1102.5" y="363.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">compteur 0 → freq</text>
+  <text x="1102.5" y="385.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">compare à duty</text>
+  <line x1="665" y1="266" x2="758" y2="266" stroke="#222" stroke-width="2.2" marker-start="url(#fl)" marker-end="url(#fl)"/>
+  <line x1="922" y1="266" x2="1015" y2="266" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <line x1="665" y1="348" x2="758" y2="348" stroke="#222" stroke-width="2.2" marker-start="url(#fl)" marker-end="url(#fl)"/>
+  <line x1="922" y1="348" x2="1015" y2="348" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <line x1="665" y1="430" x2="758" y2="430" stroke="#222" stroke-width="2.2" marker-start="url(#fl)" marker-end="url(#fl)"/>
+  <line x1="922" y1="430" x2="1015" y2="430" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <line x1="1190" y1="335.0" x2="1230" y2="335.0" stroke="#222" stroke-width="2.2"/>
+  <line x1="1230" y1="335.0" x2="1350" y2="335.0" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="1360" y="342.0" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">out_pwm</text>
+  <text x="1360" y="364.0" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">exportée : pwm_export</text>
+  <text x="835.0" y="574" font-size="13" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">clk et reset_n sont reliés à tous les process synchrones</text>
+  <text x="780.0" y="644" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">À gauche : signaux du bus Avalon, reconnus par Platform Designer grâce à leur nom (même découpage que le synoptique du sujet).</text>
+  <text x="780.0" y="666" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">Période = (freq + 1) cycles de 20 ns ; sortie à 1 pendant duty cycles ; control : bit 0 = marche, bit 1 = comptage.</text>
+  <text x="780.0" y="688" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">Exemple : freq = 1023, duty = 512, control = 3 → 48,83 kHz, rapport cyclique 50 %.</text>
+</svg>
