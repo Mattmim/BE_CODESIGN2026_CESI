@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1660" height="766" viewBox="0 0 1660 766" font-family="Arial, Helvetica, 'Liberation Sans', sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+  </defs>
+  <rect width="1660" height="766" fill="#fff"/>
+  <text x="830.0" y="38" font-size="22" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">BE : composant avalon_anemometre (vitesse du vent, esclave Avalon-MM)</text>
+  <rect x="440" y="150" width="900" height="500" rx="0" fill="#fff" stroke="#222" stroke-width="2.8"/>
+  <text x="446" y="136" font-size="26" text-anchor="start" font-weight="bold" font-style="normal" fill="#222" font-family="'DejaVu Sans Mono', 'Courier New', monospace">avalon_anemometre</text>
+  <text x="1340" y="136" font-size="14" text-anchor="end" font-weight="normal" font-style="italic" fill="#6b6b6b">src/avalon_anemometre.vhd + src/gestion_anemometre.vhd · instance avalon_anemometre_0</text>
+  <line x1="215" y1="200" x2="440" y2="200" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="191" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">address[1..0]</text>
+  <text x="219" y="221" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">mot 0 ou 1</text>
+  <line x1="388" y1="210" x2="402" y2="190" stroke="#222" stroke-width="2"/>
+  <text x="404" y="190" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">2</text>
+  <line x1="215" y1="260" x2="440" y2="260" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="251" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">writedata[31..0]</text>
+  <text x="219" y="281" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">donnée écrite par le Nios II</text>
+  <line x1="388" y1="270" x2="402" y2="250" stroke="#222" stroke-width="2"/>
+  <text x="404" y="250" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">32</text>
+  <line x1="215" y1="320" x2="440" y2="320" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="311" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">chipselect</text>
+  <text x="219" y="341" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">composant sélectionné</text>
+  <line x1="215" y1="380" x2="440" y2="380" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="371" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">write_n</text>
+  <text x="219" y="401" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">écriture, active à 0</text>
+  <line x1="440" y1="440" x2="215" y2="440" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="431" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">readdata[31..0]</text>
+  <text x="219" y="461" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">relecture des registres</text>
+  <line x1="388" y1="450" x2="402" y2="430" stroke="#222" stroke-width="2"/>
+  <text x="404" y="430" font-size="14" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">32</text>
+  <line x1="215" y1="520" x2="440" y2="520" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="511" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">in_freq_anemometre</text>
+  <text x="219" y="541" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">anémomètre : 0 à 250 Hz</text>
+  <circle cx="125" cy="145" r="30" fill="#fff" stroke="#222" stroke-width="2.5"/>
+  <circle cx="125" cy="145" r="35" fill="none" stroke="#222" stroke-width="1.2" opacity="0.5"/>
+  <text x="125" y="152" font-size="20" text-anchor="middle" font-weight="bold" font-style="normal" fill="#222">clk</text>
+  <text x="125" y="101" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">clk_0 · 50 MHz</text>
+  <path d="M 125,175 L 125,580 L 440,580" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <path d="M 440,571 L 454,580 L 440,589" fill="none" stroke="#222" stroke-width="2"/>
+  <line x1="215" y1="625" x2="440" y2="625" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="219" y="616" font-size="19" text-anchor="start" font-weight="bold" font-style="normal" fill="#222">reset_n</text>
+  <text x="219" y="646" font-size="14" text-anchor="start" font-weight="normal" font-style="normal" fill="#6b6b6b">reset actif bas</text>
+  <rect x="485" y="178" width="160" height="300" rx="8" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2"/>
+  <text x="565.0" y="290.0" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff">Interface</text>
+  <text x="565.0" y="312.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff">bus Avalon</text>
+  <text x="565.0" y="334.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#fff"></text>
+  <text x="565.0" y="356.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">process_write</text>
+  <text x="565.0" y="378.0" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#ffe08a">process_read</text>
+  <rect x="700" y="178" width="215" height="300" rx="8" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2"/>
+  <text x="807.5" y="208" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff">Registres</text>
+  <rect x="714" y="238" width="187" height="90" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="807.5" y="266" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70" font-family="'DejaVu Sans Mono', 'Courier New', monospace">config</text>
+  <text x="807.5" y="288" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">+0 · R/W</text>
+  <text x="807.5" y="310" font-size="11" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">b2 start_stop · b1 continu · b0 raz_n</text>
+  <rect x="714" y="353" width="187" height="90" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="807.5" y="381" font-size="18" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70" font-family="'DejaVu Sans Mono', 'Courier New', monospace">code</text>
+  <text x="807.5" y="403" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">+4 · lecture</text>
+  <text x="807.5" y="425" font-size="11" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">b9 data_valid · b7..b0 vitesse</text>
+  <rect x="1025" y="178" width="300" height="300" rx="8" fill="#1f5fa8" stroke="#0d3b70" stroke-width="2"/>
+  <text x="1175.0" y="206" font-size="13" text-anchor="middle" font-weight="bold" font-style="normal" fill="#fff" font-family="'DejaVu Sans Mono', 'Courier New', monospace">u_anemometre : gestion_anemometre</text>
+  <rect x="1039" y="228" width="132" height="100" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="1105" y="268" font-size="16" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">synchro</text>
+  <text x="1105" y="292" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">2 bascules + fronts</text>
+  <rect x="1179" y="228" width="132" height="100" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="1245" y="268" font-size="16" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">porte 1 s</text>
+  <text x="1245" y="292" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">cpt_porte</text>
+  <rect x="1039" y="348" width="132" height="100" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="1105" y="388" font-size="16" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">MAE</text>
+  <text x="1105" y="412" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">etat1 … etat3</text>
+  <rect x="1179" y="348" width="132" height="100" rx="4" fill="#fff" stroke="#0d3b70" stroke-width="1.5"/>
+  <text x="1245" y="388" font-size="16" text-anchor="middle" font-weight="bold" font-style="normal" fill="#0d3b70">comptage</text>
+  <text x="1245" y="412" font-size="12" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">fronts → Hz</text>
+  <line x1="645" y1="283" x2="714" y2="283" stroke="#222" stroke-width="2.2" marker-start="url(#fl)" marker-end="url(#fl)"/>
+  <line x1="645" y1="398" x2="714" y2="398" stroke="#222" stroke-width="2.2" marker-start="url(#fl)" marker-end="url(#fl)"/>
+  <line x1="901" y1="283" x2="1025" y2="283" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="963.0" y="275" font-size="11" text-anchor="middle" font-weight="normal" font-style="normal" fill="#0d3b70">raz_n, continu,</text>
+  <text x="963.0" y="301" font-size="11" text-anchor="middle" font-weight="normal" font-style="normal" fill="#0d3b70">start_stop</text>
+  <line x1="1025" y1="398" x2="901" y2="398" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="963.0" y="390" font-size="11" text-anchor="middle" font-weight="normal" font-style="normal" fill="#0d3b70">data_valid,</text>
+  <text x="963.0" y="416" font-size="11" text-anchor="middle" font-weight="normal" font-style="normal" fill="#0d3b70">data_anemometre</text>
+  <path d="M 440,520 L 1105,520 L 1105,478" fill="none" stroke="#222" stroke-width="2.2" marker-end="url(#fl)"/>
+  <text x="1010.0" y="634" font-size="13" text-anchor="middle" font-weight="normal" font-style="italic" fill="#6b6b6b">clk et reset_n sont reliés à tous les process synchrones ; raz_n = config(0)</text>
+  <text x="830.0" y="704" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">Vitesse = nombre de fronts montants de in_freq_anemometre pendant 1 s = fréquence en Hz (0 à 250, saturée à 255).</text>
+  <text x="830.0" y="726" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">Mode continu (config = 3) : une mesure par seconde. Mode monocoup : config = 5 lance une mesure, config = 1 remet data_valid à 0.</text>
+  <text x="830.0" y="748" font-size="14" text-anchor="middle" font-weight="normal" font-style="normal" fill="#6b6b6b">Conduit exporté « anemometre » : port anemometre_in_freq du système mon_sopc. Pas de sortie vers l'extérieur.</text>
+</svg>
