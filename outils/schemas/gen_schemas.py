@@ -722,6 +722,183 @@ def ex8_mae():
     s.save(f"{OUT}/08_BE_compas/schemas/mae_gestion_compas.svg")
 
 
+def ex9_composant():
+    W, TOP = 1660, 150
+    BOX_X, BOX_W, BOX_H = 440, 900, 500
+    H = TOP + BOX_H + 40 + 22 * 3 + 10
+    s = Svg(W, H)
+    titre(s, "BE : composant avalon_anemometre (vitesse du vent, esclave Avalon-MM)")
+    entite(s, BOX_X, TOP, BOX_W, BOX_H, "avalon_anemometre", "src/avalon_anemometre.vhd + src/gestion_anemometre.vhd · instance avalon_anemometre_0")
+    ys = {"address": TOP + 50, "writedata": TOP + 110, "chipselect": TOP + 170, "write_n": TOP + 230, "readdata": TOP + 290}
+    entree(s, ys["address"], BOX_X, "address[1..0]", "mot 0 ou 1", 2)
+    entree(s, ys["writedata"], BOX_X, "writedata[31..0]", "donnée écrite par le Nios II", 32)
+    entree(s, ys["chipselect"], BOX_X, "chipselect", "composant sélectionné", None)
+    entree(s, ys["write_n"], BOX_X, "write_n", "écriture, active à 0", None)
+    y_rd = ys["readdata"]
+    s.line(BOX_X, y_rd, X_DEP, y_rd)
+    s.text(X_DEP + 4, y_rd - 9, "readdata[31..0]", size=19, weight="bold")
+    s.text(X_DEP + 4, y_rd + 21, "relecture des registres", size=14, fill=GRIS)
+    bus_marque(s, BOX_X - 45, y_rd, 32)
+    y_f = TOP + 370
+    entree(s, y_f, BOX_X, "in_freq_anemometre", "anémomètre : 0 à 250 Hz", None)
+    y_clk, y_rst = TOP + 430, TOP + 475
+    horloge(s, TOP - 5, y_clk, BOX_X, note="clk_0 · 50 MHz")
+    entree(s, y_rst, BOX_X, "reset_n", "reset actif bas", None)
+    # sous-blocs
+    yb, hb = TOP + 28, 300
+    xi, wi = BOX_X + 45, 160
+    xr, wr = BOX_X + 260, 215
+    xf, wf = BOX_X + 585, 300
+    s.bloc(xi, yb, wi, hb, [("Interface", ""), ("bus Avalon", ""), ("", ""), ("process_write", "jaune"), ("process_read", "jaune")])
+    s.rect(xr, yb, wr, hb, fill=BLEU, stroke=BLEU_FONCE, width=2, rx=8)
+    s.text(xr + wr / 2, yb + 30, "Registres", size=18, anchor="middle", weight="bold", fill="#fff")
+    regs = [("config", "+0 · R/W", "b2 start_stop · b1 continu · b0 raz_n"), ("code", "+4 · lecture", "b9 data_valid · b7..b0 vitesse")]
+    yr = []
+    for i, (n, adr, bits) in enumerate(regs):
+        y = yb + 60 + i * 115
+        s.rect(xr + 14, y, wr - 28, 90, fill="#fff", stroke=BLEU_FONCE, width=1.5, rx=4)
+        s.text(xr + wr / 2, y + 28, n, size=18, anchor="middle", weight="bold", fill=BLEU_FONCE, family=MONO)
+        s.text(xr + wr / 2, y + 50, adr, size=12, anchor="middle", fill=GRIS)
+        s.text(xr + wr / 2, y + 72, bits, size=11, anchor="middle", fill=GRIS)
+        yr.append(y + 45)
+    # gestion_anemometre
+    s.rect(xf, yb, wf, hb, fill=BLEU, stroke=BLEU_FONCE, width=2, rx=8)
+    s.text(xf + wf / 2, yb + 28, "u_anemometre : gestion_anemometre", size=13, anchor="middle", weight="bold", fill="#fff", family=MONO)
+    sous = [("synchro", "2 bascules + fronts"), ("porte 1 s", "cpt_porte"), ("MAE", "etat1 … etat3"), ("comptage", "fronts → Hz")]
+    for i, (n, d) in enumerate(sous):
+        x = xf + 14 + (i % 2) * 140
+        y = yb + 50 + (i // 2) * 120
+        s.rect(x, y, 132, 100, fill="#fff", stroke=BLEU_FONCE, width=1.5, rx=4)
+        s.text(x + 66, y + 40, n, size=16, anchor="middle", weight="bold", fill=BLEU_FONCE)
+        s.text(x + 66, y + 64, d, size=12, anchor="middle", fill=GRIS)
+    # liaisons
+    for y in yr:
+        fleche_double(s, xi + wi, y, xr + 14, y)
+    s.line(xr + wr - 14, yr[0], xf, yr[0])
+    s.text((xr + wr + xf) / 2 - 7, yr[0] - 8, "raz_n, continu,", size=11, anchor="middle", fill=BLEU_FONCE)
+    s.text((xr + wr + xf) / 2 - 7, yr[0] + 18, "start_stop", size=11, anchor="middle", fill=BLEU_FONCE)
+    s.line(xf, yr[1], xr + wr - 14, yr[1])
+    s.text((xr + wr + xf) / 2 - 7, yr[1] - 8, "data_valid,", size=11, anchor="middle", fill=BLEU_FONCE)
+    s.text((xr + wr + xf) / 2 - 7, yr[1] + 18, "data_anemometre", size=11, anchor="middle", fill=BLEU_FONCE)
+    # entree vers gestion_anemometre
+    xin = xf + 80
+    s.path(f"M {BOX_X},{y_f} L {xin},{y_f} L {xin},{yb + hb}")
+    s.text(BOX_X + BOX_W / 2 + 120, TOP + BOX_H - 16, "clk et reset_n sont reliés à tous les process synchrones ; raz_n = config(0)",
+           size=13, anchor="middle", fill=GRIS, style="italic")
+    pied(s, ["Vitesse = nombre de fronts montants de in_freq_anemometre pendant 1 s = fréquence en Hz (0 à 250, saturée à 255).",
+             "Mode continu (config = 3) : une mesure par seconde. Mode monocoup : config = 5 lance une mesure, config = 1 remet data_valid à 0.",
+             "Conduit exporté « anemometre » : port anemometre_in_freq du système mon_sopc. Pas de sortie vers l'extérieur."])
+    s.save(f"{OUT}/09_BE_anemometre/schemas/schema_avalon_anemometre.svg")
+
+
+def ex9_gestion():
+    """Schema du module gestion_anemometre, meme presentation que gestion_compas."""
+    W, TOP = 1640, 150
+    BOX_X, BOX_W, BOX_H = 440, 810, 480
+    pied_l = ["Dans le SOPC : raz_n, continu et start_stop viennent du registre config (b0, b1, b2) ;",
+              "data_valid et data_anemometre sont relus dans le registre code (b9 et b7..b0).",
+              "in_freq_anemometre : anémomètre simulé par avalon_pwm_1 (liaison interne si SW1 = 1, fil JP1 broche 5 → 6 si SW1 = 0)."]
+    H = TOP + BOX_H + 40 + 22 * len(pied_l) + 10
+    s = Svg(W, H)
+    titre(s, "BE : module gestion_anemometre (vitesse du vent)")
+    entite(s, BOX_X, TOP, BOX_W, BOX_H, "gestion_anemometre", "src/gestion_anemometre.vhd")
+    generique(s, BOX_X + 16, TOP + 28, "generic N_1S = 50 000 000 (porte de 1 s)")
+    y_raz, y_clk, y_f, y_cont, y_ss = TOP + 60, TOP + 130, TOP + 225, TOP + 320, TOP + 405
+    entree(s, y_raz, BOX_X, "raz_n", "config b0 · actif à 0")
+    horloge(s, TOP - 5, y_clk, BOX_X, note="clk_0 · 50 MHz", nom="clk_50M")
+    entree(s, y_f, BOX_X, "in_freq_anemometre", "0 à 250 Hz")
+    entree(s, y_cont, BOX_X, "continu", "config b1 · 1 = continu")
+    entree(s, y_ss, BOX_X, "start_stop", "config b2 · monocoup")
+    x1, w1 = BOX_X + 40, 150      # synchro
+    x2, w2 = BOX_X + 300, 200     # porte + MAE
+    x3, w3 = BOX_X + 600, 170     # comptage + sortie
+    s.bloc(x1, y_f - 45, w1, 90, [("Synchro", ""), ("2 bascules", ""), ("+ front montant", "")])
+    s.bloc(x1, y_ss - 45, w1, 90, [("start_stop", ""), ("fronts ↑ et ↓", "")])
+    y_t1, h_t1 = TOP + 50, 80
+    s.bloc(x2, y_t1, w2, h_t1, [("Porte 1 s", ""), ("cpt_porte", "")])
+    y_mae, h_mae = TOP + 190, 260
+    s.bloc(x2, y_mae, w2, h_mae, [("MAE", ""), ("etat1 : attente", ""), ("etat2 : comptage", ""),
+                                  ("etat3 : mémorisation", ""), ("", ""), ("ep / es, signal etat", "jaune")])
+    y_mes, h_mes = TOP + 180, 100
+    s.bloc(x3, y_mes, w3, h_mes, [("Comptage", ""), ("fronts montants", ""), ("nb_fronts ≤ 255", "")])
+    y_so, h_so = TOP + 335, 115
+    s.bloc(x3, y_so, w3, h_so, [("Sortie", ""), ("vitesse = nb_fronts", ""), ("valid = 1 en etat3", ""), ("= 0 si start_stop ↓", "")])
+    s.line(BOX_X, y_f, x1, y_f)
+    s.line(BOX_X, y_ss, x1, y_ss)
+    s.line(BOX_X, y_cont, x2, y_cont)
+    xm = (x1 + w1 + x2) / 2
+    # front_montant vers le comptage (passe sous la MAE)
+    yh, xh = y_mae - 22, x2 + w2 / 2          # passage au-dessus de la fleche fin_porte (saut)
+    s.path(f"M {x1 + w1},{y_f} L {xm},{y_f} L {xm},{yh} L {xh - 9},{yh} A 9 9 0 0 1 {xh + 9},{yh} "
+           f"L {x3 - 30},{yh} L {x3 - 30},{y_mes + 25} L {x3},{y_mes + 25}")
+    s.text(xm + 10, yh - 8, "front_montant", size=12, weight="bold", fill=BLEU_FONCE)
+    s.line(x1 + w1, y_ss, x2, y_ss)
+    s.text(xm, y_ss - 9, "start_monte,", size=12, anchor="middle", weight="bold", fill=BLEU_FONCE)
+    s.text(xm, y_ss + 19, "start_descend", size=12, anchor="middle", weight="bold", fill=BLEU_FONCE)
+    s.line(x2 + w2 / 2, y_t1 + h_t1, x2 + w2 / 2, y_mae)
+    s.text(x2 + w2 / 2 + 8, y_t1 + h_t1 + 22, "fin_porte", size=13, weight="bold", fill=BLEU_FONCE)
+    xm2 = (x2 + w2 + x3) / 2
+    y_a = y_mes + h_mes / 2 + 15
+    s.line(x2 + w2, y_a, x3, y_a)
+    s.text(xm2, y_a - 9, "etat2 :", size=12, anchor="middle", weight="bold", fill=BLEU_FONCE)
+    s.text(xm2, y_a + 19, "compter", size=12, anchor="middle", fill=GRIS, style="italic")
+    s.line(x3 + w3 / 2, y_mes + h_mes, x3 + w3 / 2, y_so)
+    s.text(x3 + w3 / 2 + 8, (y_mes + h_mes + y_so) / 2 + 5, "nb_fronts", size=13, weight="bold", fill=BLEU_FONCE)
+    y_b = y_so + h_so / 2
+    s.line(x2 + w2, y_b, x3, y_b)
+    s.text(xm2, y_b - 9, "etat3 :", size=12, anchor="middle", weight="bold", fill=BLEU_FONCE)
+    s.text(xm2, y_b + 19, "mémoriser", size=12, anchor="middle", fill=GRIS, style="italic")
+    y_dv, y_dc = y_so + 30, y_so + h_so - 30
+    s.line(x3 + w3, y_dv, BOX_X + BOX_W, y_dv, arrow=False)
+    sortie(s, y_dv, BOX_X + BOX_W, "data_valid", "code b9", None)
+    s.line(x3 + w3, y_dc, BOX_X + BOX_W, y_dc, arrow=False)
+    sortie(s, y_dc, BOX_X + BOX_W, "data_anemometre[7..0]", "code b7..b0 · fréquence en Hz", 8)
+    s.text(BOX_X + BOX_W / 2, TOP + BOX_H - 14, "clk_50M et raz_n sont reliés à tous les process synchrones",
+           size=13, anchor="middle", fill=GRIS, style="italic")
+    pied(s, pied_l)
+    s.save(f"{OUT}/09_BE_anemometre/schemas/schema_gestion_anemometre.svg")
+
+
+def ex9_mae():
+    W, H = 1300, 700
+    s = Svg(W, H)
+    titre(s, "BE : machine à états de gestion_anemometre")
+    R = 72
+    pos = {1: (260, 250), 2: (1040, 250), 3: (650, 520)}
+    noms = {1: ("etat1", "attente"), 2: ("etat2", "comptage"), 3: ("etat3", "mémorisation")}
+    sorties = {1: "cpt_porte = 0, nb_fronts = 0", 2: "porte de 1 s : nb_fronts + 1 à chaque front montant",
+               3: "vitesse = nb_fronts, data_valid = 1 (1 cycle)"}
+    for k, (x, y) in pos.items():
+        s.add(f'<circle cx="{x}" cy="{y}" r="{R}" fill="{BLEU}" stroke="{BLEU_FONCE}" stroke-width="2.5"/>')
+        s.text(x, y - 4, noms[k][0], size=20, anchor="middle", weight="bold", fill="#fff", family=MONO)
+        s.text(x, y + 20, noms[k][1], size=14, anchor="middle", fill="#ffe08a")
+        dy = -R - 14 if k in (1, 2) else R + 26
+        s.text(x, y + dy, sorties[k], size=13, anchor="middle", fill=GRIS, style="italic")
+    s.line(80, 250, 260 - R, 250)
+    s.text(70, 240, "raz_n = 0", size=14, anchor="end", weight="bold")
+    def cond(x, y, lignes, anchor="middle"):
+        for i, l in enumerate(lignes):
+            s.text(x, y + i * 19, l, size=14, anchor=anchor, fill=BLEU_FONCE, weight="bold" if i == 0 else "normal")
+    # 1 -> 2
+    s.line(260 + R, 235, 1040 - R, 235)
+    cond(650, 192, ["continu = 1", "ou (continu = 0 et start_stop passe à 1)"])
+    # 2 -> 1 (abandon)
+    s.path(f"M {1040 - R + 8},{278} L {260 + R - 8},{278}")
+    cond(650, 304, ["continu = 0 et start_stop = 0 (abandon)"])
+    # 2 -> 3
+    s.path(f"M {1040 - 40},{250 + R - 12} L {650 + 50},{520 - R + 18}")
+    cond(905, 420, ["fin_porte = 1", "(cpt_porte = N_1S − 1)"], anchor="start")
+    # 3 -> 2 (continu)
+    s.path(f"M {650 + R},{520 + 10} Q {1120},{560} {1040 + 30},{250 + R - 8}")
+    cond(1090, 515, ["continu = 1", "(porte suivante, sans trou)"], anchor="start")
+    # 3 -> 1
+    s.path(f"M {650 - 50},{520 - R + 18} L {260 + 40},{250 + R - 12}")
+    cond(395, 420, ["continu = 0", "(monocoup : fin)"], anchor="end")
+    pied(s, ["Sans condition vraie, la machine reste dans son état. data_valid est aussi remis à 0 quand start_stop passe à 0,",
+             "et au départ d'une mesure monocoup. La vitesse (8 bits) est la fréquence en Hz, saturée à 255."])
+    s.save(f"{OUT}/09_BE_anemometre/schemas/mae_gestion_anemometre.svg")
+
+
 ex3()
 ex5()
 ex6()
@@ -730,4 +907,7 @@ ex7_sopc()
 ex8_composant()
 ex8_mae()
 ex8_gestion()
+ex9_composant()
+ex9_gestion()
+ex9_mae()
 print("ok")
