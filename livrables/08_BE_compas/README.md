@@ -20,7 +20,7 @@
 | `config` | 0 / +0 | b2 = `start_stop`, b1 = `continu`, b0 = `raz_n` |
 | `compas` | 1 / +4 | b9 = `data_valid`, b8..b0 = `data_compas` |
 
-*État : VHDL, testbenchs (simulés avec GHDL et `TB_gestion_compas` avec ModelSim, y compris la chaîne PWM → mesure avec le signal de la datasheet), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous), système généré et projet compilé (ressources dans la partie Quartus). Reste à faire : test sur carte, simulation ModelSim de `TB_avalon_compas` (tableaux à compléter).*
+*État : VHDL, testbenchs (simulés avec GHDL et `TB_gestion_compas` avec ModelSim, y compris la chaîne PWM → mesure avec le signal de la datasheet), top-level, broches et deux programmes C (vérifiés sur PC avec un modèle du matériel) prêts. Composant ajouté à `mon_sopc` par Matteo le 17/12 (Address Map ci-dessous), système généré et projet compilé (ressources dans la partie Quartus). **Testé sur carte (17-18/12)** : oscilloscope et console conformes pour 0, 180, 250 et 350°. Reste en option : simulation ModelSim de `TB_avalon_compas`, essais monocoup et SW0 = 0 avec le fil (lignes à compléter).*
 
 ## Fichiers
 
@@ -366,9 +366,9 @@ Les deux programmes ont été vérifiés sur PC (gcc) avec un modèle en C du ma
 
 | Essai | Attendu | Observé |
 |---|---|---|
-| Démarrage (SW0 = 1) | `cap mesure = 0 degres (N)`, LED0 | *à compléter* |
+| Démarrage (SW0 = 1) | `cap mesure = 0 degres (N)`, LED0 | `boussole simulee : 0 degres`, `cap mesure = 0 degres (N)` : conforme |
 | 9 appuis sur KEY0 | cap simulé et mesuré 90, `(E)`, LED2 | *à compléter* |
-| KEY1 depuis 0 | 350, `(N)` | *à compléter* |
+| KEY1 depuis 0 | 350, `(N)` | `cap mesure = 350 degres (N)` : conforme |
 | KEY0 + KEY1, puis rotations | `mode monocoup`, une mesure par appui, en 140 ms au plus | *à compléter* |
 | SW0 = 0 sans fil | plus de nouvelle mesure (monocoup : `pas de mesure`) | *à compléter* |
 | SW0 = 0 avec le fil JP1 1 → 2 | mêmes résultats qu'avec SW0 = 1 | *à compléter* |
@@ -376,12 +376,12 @@ Les deux programmes ont été vérifiés sur PC (gcc) avec un modèle en C du ma
 
 **Signal de la boussole simulée à l'oscilloscope** (Keysight DSOX1202G, voie 1 sur GPIO_0[0], 17/12) :
 
-| Cap simulé | Largeur attendue | Largeur mesurée | Période attendue | Période mesurée | Fréquence mesurée | Cap retrouvé = (largeur − 1 ms) / 100 µs |
-|---|---|---|---|---|---|---|
-| 0° | 1 ms | **1,00 ms** | 66 ms | **66,00 ms** | 15,152 Hz | 0° |
-| 180° | 19 ms | **19,00 ms** | 84 ms | **84,00 ms** | 11,905 Hz | 180° |
-| 250° | 26 ms | **26,00 ms** | 91 ms | **91,00 ms** | 10,989 Hz | 250° |
-| 350° | 36 ms | **36,00 ms** | 101 ms | **101,00 ms** | 9,901 Hz | 350° |
+| Cap simulé | Largeur attendue | Largeur mesurée | Période attendue | Période mesurée | Fréquence mesurée | Cap retrouvé = (largeur − 1 ms) / 100 µs | Cap mesuré par le FPGA (console Nios II) |
+|---|---|---|---|---|---|---|---|
+| 0° | 1 ms | **1,00 ms** | 66 ms | **66,00 ms** | 15,152 Hz | 0° | **0 (N)** |
+| 180° | 19 ms | **19,00 ms** | 84 ms | **84,00 ms** | 11,905 Hz | 180° | **180 (S)** |
+| 250° | 26 ms | **26,00 ms** | 91 ms | **91,00 ms** | 10,989 Hz | 250° | **250 (O)** |
+| 350° | 36 ms | **36,00 ms** | 101 ms | **101,00 ms** | 9,901 Hz | 350° | **350 (N)** |
 
 Le générateur PWM reproduit exactement le signal de la datasheet de la CMPS03 : l'impulsion vaut 1 ms + cap × 100 µs, et le signal reste toujours 65 ms à 0 (période − largeur = 65,00 ms dans les quatre cas). Pour retrouver le cap, il faut donc **retirer la 1 ms de décalage** puis diviser par 100 µs : c'est le calcul `cap = nb_pas − 10` de `gestion_compas` (10 pas de 100 µs = 1 ms).
 
@@ -390,6 +390,14 @@ Le générateur PWM reproduit exactement le signal de la datasheet de la CMPS03 
 | ![Cap 0](captures/oscilloscope_cap_000.png) | ![Cap 180](captures/oscilloscope_cap_180.png) |
 | **Cap 250°** | **Cap 350°** |
 | ![Cap 250](captures/oscilloscope_cap_250.png) | ![Cap 350](captures/oscilloscope_cap_350.png) |
+
+**Console Nios II correspondante** (programme `boussole_simulee`, 18/12) : le cap mesuré par `avalon_compas_0` est égal au cap simulé dans les quatre cas, et la direction affichée est la bonne (0 et 350 → N, 180 → S, 250 → O).
+
+| 0° | 180° | 250° | 350° |
+|---|---|---|---|
+| ![Console cap 0](captures/console_cap_000.png) | ![Console cap 180](captures/console_cap_180.png) | ![Console cap 250](captures/console_cap_250.png) | ![Console cap 350](captures/console_cap_350.png) |
+
+**Bilan du test sur carte** : la chaîne complète fonctionne. Le Nios II règle la PWM (boussole simulée), le signal sort sur GPIO_0[0] conforme à la datasheet, `gestion_compas` le mesure et le Nios II relit dans le registre `compas` le même cap que celui qu'il a simulé.
 
 ## Problèmes possibles
 
